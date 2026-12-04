@@ -1,0 +1,42 @@
+# 本機環境變數與憑證
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+/credentials/
+/secrets/
+
+# Python 虛擬環境及快取
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# 本機資料庫及日誌
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+*.db-wal
+*.db-shm
+*.db-journal
+*.log
+
+# 作業系統與編輯器產生的檔案
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
