@@ -14,7 +14,13 @@ flowchart LR
     F --> G["首次上傳完成 GitHub 登入，再推送工作分支"]
 ```
 
-## 1. 安裝 OpenCode，選免費模型
+## 1. 先看網站現在的樣子
+
+[開啟展示網站](https://0050.minerdog.qzz.io/)，看看首頁或點「開啟模擬行情」。
+
+## 2. 想動手時，再開 OpenCode
+
+### 安裝 OpenCode，選免費模型
 
 1. 到 [OpenCode Desktop 官網](https://opencode.ai/desktop)，依自己的作業系統下載並安裝。Windows 如果不確定要選 x64 還是 ARM64，可以在「設定 → 系統 → 關於」查看系統類型。macOS 可以從「關於這台 Mac」查看晶片。
 2. 打開 OpenCode Desktop，從首頁的專案開啟入口選一個自己可讀寫的資料夾。專案還沒下載時，可先用一個空的練習資料夾。選本機專案，讓 Agent 在你這台電腦上操作。
@@ -23,9 +29,9 @@ flowchart LR
 
 官方將這款模型列為限時免費，模型 ID 是 `deepseek-v4.1-flash-free`。若畫面要求加值或訂閱，先確認選到的供應商與模型。 [OpenCode 繁中模型清單](https://opencode.ai/zht/docs/console/models/) · [模型選擇說明](https://opencode.ai/docs/models/)
 
-## 2. 請 Agent 檢查並協助安裝 Git
+### 請 Agent 檢查並協助安裝 Git
 
-### 檢查 Git
+#### 檢查 Git
 
 在 OpenCode 對話切到 **Build**，讓 Agent 可以執行安裝所需的系統工具。
 
@@ -35,7 +41,7 @@ flowchart LR
 幫我看看這台電腦有沒有 Git，有的話告訴我版本。沒有的話，先告訴我你打算怎麼裝。
 ```
 
-### Git 還沒安裝時
+#### Git 還沒安裝時
 
 Agent 通常會跑 `git --version`。看到 `git version …` 就可進下一步。如果找不到 Git，請複製下面的安裝訊息。
 
@@ -53,11 +59,11 @@ Agent 通常會跑 `git --version`。看到 `git version …` 就可進下一步
 
 完成後如果 Agent 還是找不到 Git，先完全退出並重開 OpenCode Desktop，再請它重新查版本。
 
-## 3. 請 Agent 下載公開倉庫
+### 下載公開倉庫
 
-公開倉庫可直接下載。要上傳自己的工作分支時，再依第 6 節完成 GitHub 登入。
+公開倉庫可直接下載。要上傳自己的工作分支時，再依第 5 步完成 GitHub 登入。
 
-### 下載專案
+#### 下載專案
 
 **貼到 OpenCode**
 
@@ -67,22 +73,22 @@ Agent 通常會跑 `git --version`。看到 `git version …` 就可進下一步
 
 如果 Agent 說找不到倉庫，先核對網址是 `https://github.com/Lorin1470/etf-monitor`，並確認瀏覽器能開啟同一個網址。
 
-## 4. 在 OpenCode 打開這份倉庫，先讀一次
+## 3. 找到自己的手冊
 
 1. 在 OpenCode 回到首頁，從開啟專案或新增專案的位置，選 Agent 回報的專案資料夾。挑最外層那個，裡面可以直接看到 `README.md`、`AGENTS.md`、`frontend` 和 `docs`。
 2. 在該專案開一個新對話，確認模型是 **DeepSeek V4.1 Flash Free**。想先了解文件，可以切到 **Plan**。
 
 ### 找自己的手冊
 
-下面以 D 為例。請把組員字母換成自己的。
+下面以 B 為例。請把組員字母換成自己的。第一次找到手冊就可以先停在這裡。
 
 **貼到 OpenCode**
 
 ```text
-先看這個專案的 README 和 AGENTS.md。我是組員 D，幫我找我該看的手冊，告訴我第一個要做什麼，先別改檔案。
+我是組員 B，請幫我找到我的手冊，先別改檔。
 ```
 
-確認回覆能指出 `docs/team/D.md`（或你的 B、C、E 手冊）和裡面的第一項工作。若它說找不到，先檢查專案是不是選成下載資料夾、空白練習資料夾或專案的子資料夾，再確認目前分支是否包含這些文件。
+確認回覆能指出 `docs/team/B.md` 或你的對應手冊。若它說找不到，先檢查專案是不是選成下載資料夾、空白練習資料夾或專案的子資料夾，再確認目前分支是否包含這些文件。
 
 OpenCode 可以從專案讀取 `AGENTS.md`。倉庫已經有這份指引，照自己的工作說明即可。 [專案指引載入方式](https://opencode.ai/docs/instructions/) · [Plan 和 Build 的用途](https://opencode.ai/docs/agents/)
 
@@ -96,7 +102,7 @@ OpenCode 可以從專案讀取 `AGENTS.md`。倉庫已經有這份指引，照�
 先幫我看看和這件事有關的是哪些檔案。告訴我你建議改哪裡，等我看過再決定要不要改。
 ```
 
-## 5. 讓 Agent 實際改一個檔案
+## 4. 改一小段，馬上看結果
 
 ### 切到自己的工作分支
 
@@ -130,7 +136,7 @@ OpenCode 可以從專案讀取 `AGENTS.md`。倉庫已經有這份指引，照�
 
 對照自己交代的工作，確認每個檔案都是這次要交的，內容沒有憑證或私人資料。發現多改的地方可以請 Agent 修完再看一次。
 
-## 6. 第一次上傳與請隊友審查
+## 5. 完成一小段，就讓 Agent 上傳
 
 用瀏覽器登入收到小組邀請的 GitHub 帳號，接受邀請。確認能開啟 [ETF Monitor 倉庫](https://github.com/Lorin1470/etf-monitor)。
 
