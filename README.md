@@ -6,7 +6,7 @@
 
 1. 從下表開啟自己的手冊，先做「第一次操作」。
 2. 需要修改倉庫檔案時，跟著 [GitHub Desktop 圖解教學](docs/DEVELOPMENT_GUIDE.md) 操作。
-3. 要用 AI 協助時，把手冊裡的指令貼給已開啟此倉庫的 Agent。Agent 的入口在 [AGENTS.md](AGENTS.md)。
+3. 第一次用 AI 協作，照 [OpenCode Desktop 新手教學](docs/OPENCODE_GUIDE.md) 安裝、選免費模型、開啟倉庫並試改一份文件。Agent 會從 [AGENTS.md](AGENTS.md) 讀取專案指引。
 
 | 組員 | 你的手冊 | 第一件事 |
 | --- | --- | --- |
