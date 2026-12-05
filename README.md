@@ -5,8 +5,7 @@
 ## 第一次來，從這裡開始
 
 1. 從下表開啟自己的手冊，先做「第一次操作」。
-2. 需要修改倉庫檔案時，跟著 [GitHub Desktop 圖解教學](docs/DEVELOPMENT_GUIDE.md) 操作。
-3. 第一次用 AI 協作，照 [OpenCode Desktop 新手教學](docs/OPENCODE_GUIDE.md) 安裝、選免費模型、開啟倉庫並試改一份文件。Agent 會從 [AGENTS.md](AGENTS.md) 讀取專案指引。
+2. 需要修改倉庫檔案時，照 [OpenCode Desktop 新手教學](docs/OPENCODE_GUIDE.md) 安裝、選免費模型、開啟倉庫並試改一份文件。Agent 會從 [AGENTS.md](AGENTS.md) 讀取專案指引。
 
 | 組員 | 你的手冊 | 第一件事 |
 | --- | --- | --- |
@@ -30,4 +29,4 @@
 | 專題目標、老師要求、驗收範圍 | [專案規劃](docs/PROJECT_PLAN.md) · [需求](docs/REQUIREMENTS.md) |
 | 已決定什麼、還有哪些問題 | [決策紀錄](docs/DECISIONS.md) · [待辦](docs/TODO.md) · [開發路線](docs/ROADMAP.md) |
 | 程式放在哪裡 | [架構](docs/ARCHITECTURE.md) · [後端](backend/README.md) · [前端](frontend/README.md) · [LINE](line/README.md) · [測試](tests/README.md) · [部署](deployment/README.md) |
-| 如何交付修改 | [協作規範](CONTRIBUTING.md) · [GitHub Desktop 圖解教學](docs/DEVELOPMENT_GUIDE.md) |
+| 如何交付修改 | [協作規範](CONTRIBUTING.md) · [OpenCode Desktop 新手教學](docs/OPENCODE_GUIDE.md) |

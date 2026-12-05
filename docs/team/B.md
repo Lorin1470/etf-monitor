@@ -19,7 +19,7 @@ flowchart LR
 
 ## 確認任務後怎麼改
 
-1. 依 [GitHub Desktop 教學](../DEVELOPMENT_GUIDE.md) 建分支並啟動本機網站。
+1. 依 [OpenCode 教學](../OPENCODE_GUIDE.md) 請 Agent 開工作分支，再依 [本機操作](../DEVELOPMENT_GUIDE.md#在自己電腦開網站) 啟動網站。
 2. 收盤首頁從 [index.html](../../frontend/index.html) 開始看。模擬頁從 [demo.html](../../frontend/demo.html) 開始看。若要改欄位名稱、資料讀取或結果邏輯，先和 A 確認。
 3. 修改後重新整理本機頁面。在寬、窄兩種視窗重做第一次操作，確認欄位可填、按鈕可按、結果可見。也用鍵盤 Tab 試能否依序移到輸入欄及按鈕。
 4. 提交合併申請時附修改前後畫面，寫明測過的尺寸、裝置和操作。請 D 照步驟再做一次。

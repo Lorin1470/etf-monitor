@@ -1,15 +1,15 @@
 # 第一次用 OpenCode Desktop 做小組作業
 
-你會用 **GitHub Desktop** 下載專案、開分支和交作業，再用 **OpenCode Desktop** 看懂或修改電腦裡的專案檔案。Git 是兩者會用到的版本管理工具。你可以像跟隊友說話一樣描述工作。
+你只需要打開 **OpenCode Desktop** 和瀏覽器。請 Agent 代辦安裝工具、下載專案、開分支和交作業。你在瀏覽器完成 GitHub 登入，並在上傳前看一遍修改。
 
 ```mermaid
 flowchart LR
-    A["安裝 OpenCode 和 GitHub Desktop"] --> B["確認 Git 可用"]
+    A["安裝 OpenCode Desktop"] --> B["請 Agent 安裝工具，完成瀏覽器登入"]
     B --> C["下載專案並建立工作分支"]
     C --> D["在 OpenCode 開啟該資料夾"]
     D --> E["請 Agent 先讀，再做一項小修改"]
-    E --> F["回 GitHub Desktop 查看差異"]
-    F --> G["提交並上傳自己的分支"]
+    E --> F["請 Agent 顯示差異，自己確認"]
+    F --> G["請 Agent 提交並上傳工作分支"]
 ```
 
 ## 1. 安裝 OpenCode，選免費模型
@@ -30,18 +30,17 @@ flowchart LR
 5. 若跳出權限詢問，先看它準備執行的操作是否與安裝 Git 有關，再允許該次操作。系統要求管理員確認時，你可以自己在系統視窗處理。密碼留在系統視窗。
 6. 完成後如果 Agent 還是找不到 Git，先完全退出並重開 OpenCode Desktop，再請它重新查版本。
 
-GitHub Desktop 可以操作自己的專案副本。即使它已能下載專案，仍可以用這一節確認 OpenCode 在系統中也叫得到 Git。
+## 3. 登入 GitHub，請 Agent 下載專案
 
-## 3. 下載專案並切到自己的分支
-
-1. 接受 GitHub 的小組邀請。安裝 [GitHub Desktop](https://desktop.github.com/) 並用收到邀請的帳號登入。
-2. 在 GitHub Desktop 選 **File → Clone Repository**，找 `Lorin1470/etf-monitor`。也可以到 **URL** 分頁貼上 `https://github.com/Lorin1470/etf-monitor`。選好 **Local Path**，按 **Clone**。
-3. 已有本機副本的話，直接選那份。更新小組指定的基底分支，再從它開自己的工作分支。團隊已把教學合併的話，可以從更新後的 `main` 開分支。教學若仍在工作分支，先向組員確認這次應從哪個版本開始。
-4. 在 GitHub Desktop 點 **Repository → Show in Finder**（Mac）或 **Show in Explorer**（Windows）。記下開啟的資料夾。稍後要讓兩個工具使用同一份檔案。 [下載、開分支與交付圖解](DEVELOPMENT_GUIDE.md)
+1. 用瀏覽器登入收到小組邀請的 GitHub 帳號，接受邀請。確認能開啟 [ETF Monitor 倉庫](https://github.com/Lorin1470/etf-monitor)。
+2. 在 OpenCode 的練習資料夾用 **Build** 說：「請幫我檢查有沒有 GitHub CLI。沒有的話，用官方方式裝好，再帶我用瀏覽器登入 GitHub。」GitHub CLI 是 Agent 用來和 GitHub 溝通的小工具。若要手動安裝，可從 [GitHub CLI 官網](https://cli.github.com/) 下載。
+3. 請 Agent 啟動 GitHub.com 的 HTTPS 瀏覽器登入。它通常會執行 `gh auth login --hostname github.com --git-protocol https --web`。有一次性代碼時，把代碼輸入 GitHub 的授權頁。若 OpenCode 沒能開啟互動式登入，請它把登入指令告訴你，在 OpenCode 內建終端機貼上執行，依畫面完成。密碼、驗證碼和 Token 由你在官方頁面處理。
+4. 登入後回到對話說：「我登入好了，請確認是我的 GitHub 帳號，並讓 Git 可以用這個登入下載或上傳專案。」Agent 可用 `gh auth status`、`gh auth setup-git`。若已成功登入，之後通常可直接沿用。 [GitHub 官方登入與憑證說明](https://docs.github.com/en/github-cli/github-cli/authenticating-with-github-cli)
+5. 說：「請把 https://github.com/Lorin1470/etf-monitor 下載到我剛選的資料夾，完成後告訴我專案放在哪。已經有一份就先幫我確認位置。」如果 Agent 說找不到倉庫，先確認登入帳號和邀請；若能下載但無法推送，請管理者確認你有寫入權限。
 
 ## 4. 在 OpenCode 打開這份倉庫，先讀一次
 
-1. 在 OpenCode 回到首頁，從開啟專案或新增專案的位置，選剛才 GitHub Desktop 打開的資料夾。挑最外層那個，裡面可以直接看到 `README.md`、`AGENTS.md`、`frontend` 和 `docs`。
+1. 在 OpenCode 回到首頁，從開啟專案或新增專案的位置，選 Agent 回報的專案資料夾。挑最外層那個，裡面可以直接看到 `README.md`、`AGENTS.md`、`frontend` 和 `docs`。
 2. 在該專案開一個新對話，確認模型是 **DeepSeek V4.1 Flash Free**。想先了解文件，可以切到 **Plan**。
 3. 像平常說話就好。例如：「先看這個專案的 README 和 AGENTS.md。我是組員 D，幫我找我該看的手冊，告訴我第一個要做什麼，先別改檔案。」
 4. 確認回覆能指出 `docs/team/D.md`（或你的 B、C、E 手冊）和裡面的第一項工作。若它說找不到，先檢查專案是不是選成下載資料夾、空白練習資料夾或專案的子資料夾，再確認目前分支是否包含這些文件。
@@ -50,19 +49,19 @@ OpenCode 可以從專案讀取 `AGENTS.md`。倉庫已經有這份指引，照�
 
 ## 5. 讓 Agent 實際改一個檔案
 
-1. 先確認 GitHub Desktop 的 **Current Branch** 是你的工作分支。OpenCode 要開同一份本機資料夾。
-2. 當你決定要實際改檔時，在 OpenCode 切到 **Build**，說清楚哪個檔案和要改什麼。例如：「請在 D 的手冊補一句，手機測試時要記下瀏覽器版本。直接改那份文件就好，改完告訴我放在哪一段。」
-3. 如果跳出檔案權限詢問，確認是剛才指定的檔案再放行。改完後，可以接著說：「幫我看一下這次一共改了哪些檔案。」
-4. 回 GitHub Desktop 看 **Changes**。點檔案對照新增與移除的內容。若只看到 Agent 在聊天裡列了一段文字，先確認是否還在 Plan，或請它確認實際存檔位置。
-5. 看過差異後，依 [提交與上傳步驟](DEVELOPMENT_GUIDE.md#3-檢查修改再交給組員) 自己 Commit、Push，並提出合併申請。未送出的本機修改會先留在電腦上。
+1. 在專案對話切到 **Build**，說：「我想做這次的測試文件，請先確認目前有沒有未交的修改，再從小組指定的版本開一個我的工作分支。」一般從最新的 `main` 開。若這份教學還在 `codex/team-handbooks`，而新工作會用到這份教學，先和小組確認基底分支。請 Agent 回報起點和分支名稱。
+2. 說清楚要改什麼。例如：「請在 D 的手冊補一句，手機測試時要記下瀏覽器版本。直接改那份文件就好，改完告訴我放在哪一段。」
+3. 改完先說：「把這次改動的檔名和修改前後給我看，也請檢查文件連結。先留在我電腦上。」對照自己交代的工作，確認每個檔案都是這次要交的，內容沒有憑證或私人資料。發現多改的地方可以請 Agent 修完再看一次。
+4. 確認後說：「這些修改可以交了。請幫我存成一筆 Git 提交，再推到 GitHub 的工作分支，完成後給我連結。」這一步請 Agent 只提交你確認過的檔案。第一次存提交時，如 Git 詢問作者資料，提供顯示名稱及 GitHub 可用的提交信箱，可選 GitHub 提供的 `noreply` 信箱。
+5. 要請組員審查時再說：「請用這個分支開一份草稿合併申請，寫上改了什麼、驗證結果和待確認事項，然後把連結給我。」有 GitHub CLI 時 Agent 可以代開。團隊指定的人確認後再合併。 [GitHub CLI 合併申請說明](https://docs.github.com/en/github-cli/github-cli/quickstart)
 
 ## 卡住時先看這裡
 
 | 畫面或狀況 | 可以先做什麼 |
 | --- | --- |
 | GitHub 顯示找不到倉庫 | 用收到邀請的帳號登入，確認邀請已接受。GitHub 登入與 OpenCode 的模型供應商連線是兩件事。 |
-| Agent 看不到組員手冊 | 確認 OpenCode 開的是 GitHub Desktop 裡同一個資料夾，再確認目前分支已有手冊。 |
-| Agent 一直給建議，沒有改檔 | 確認正在使用 Build，請它直接改指定檔案，再去 GitHub Desktop 查看 Changes。 |
-| Changes 多出其他檔案 | 先暫停提交，點開差異確認來源，請 Agent 只收回它此次多做的改動。 |
+| Agent 看不到組員手冊 | 確認 OpenCode 開的是 Agent 下載的專案資料夾，再確認目前分支已有手冊。 |
+| Agent 一直給建議，沒有改檔 | 確認正在使用 Build，請它直接改指定檔案，再請 Agent 顯示實際檔案差異。 |
+| 差異多出其他檔案 | 先暫停提交，點開差異確認來源，請 Agent 只收回它此次多做的改動。 |
 | Windows 裝完 Git 仍找不到 | 完全退出並重開 OpenCode，再請它查一次 Git 版本。 |
 | 模型找不到或暫時無法使用 | 對照官方免費模型清單，截下錯誤訊息並請組員一起確認。 |
