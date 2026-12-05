@@ -1,7 +1,7 @@
 """0050 收盤行情與策略 API。"""
 import json
 import os
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from threading import Event, Thread
 from decimal import Decimal, InvalidOperation
@@ -9,35 +9,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 if __package__:
-    from .market import HISTORY_LIMIT, SYMBOL, TAIPEI, MarketStore, refresh_loop
+    from .market import SYMBOL, TAIPEI, MarketStore, fresh_source, refresh_loop, same_day_close
+    from .monitor import check_rules, options
     from .strategies.evaluate import comparable, evaluate
 else:
-    from market import HISTORY_LIMIT, SYMBOL, TAIPEI, MarketStore, refresh_loop
+    from market import SYMBOL, TAIPEI, MarketStore, fresh_source, refresh_loop, same_day_close
+    from monitor import check_rules, options
     from strategies.evaluate import comparable, evaluate
-
-
-def options(query):
-    values = {}
-    for name, minimum, maximum in (
-        ("target", Decimal("0.01"), Decimal("1000000")),
-        ("days", Decimal(1), Decimal(HISTORY_LIMIT)),
-        ("below", Decimal(0), Decimal(100)),
-        ("drop", Decimal("0.01"), Decimal(100)),
-    ):
-        supplied = query.get(name)
-        if supplied is None:
-            continue
-        if len(supplied) != 1:
-            raise ValueError
-        value = Decimal(supplied[0])
-        if not value.is_finite() or not minimum <= value <= maximum:
-            raise ValueError
-        if name == "days" and value != int(value):
-            raise ValueError
-        values[name] = int(value) if name == "days" else value
-    if "below" in values and "days" not in values:
-        raise ValueError
-    return values
 
 
 class MonitorServer(ThreadingHTTPServer):
@@ -103,8 +81,8 @@ class QuoteHandler(BaseHTTPRequestHandler):
             return
         current = bars[-1]
         checked = store.checked_at(today.replace(day=1))
-        fresh = checked is not None and timedelta(0) <= now - checked <= timedelta(minutes=70)
-        same_day = current.day == today and now.weekday() < 5 and (now.hour, now.minute) >= (13, 30)
+        fresh = fresh_source(checked, now)
+        same_day = same_day_close(current.day, now)
         valid_basis = len(bars) >= 2 and comparable(bars[-2], current)
         change = None
         if valid_basis:
@@ -126,8 +104,14 @@ if __name__ == "__main__":
     database = Path(os.environ.get("ETF_MONITOR_DB", "etf-monitor.sqlite3"))
     store = MarketStore(database)
     stop = Event()
+    rules_file = os.environ.get("ETF_MONITOR_RULES")
+
+    def after_refresh(now):
+        if rules_file:
+            check_rules(store, Path(rules_file), now)
+
     with MonitorServer(("127.0.0.1", 8000), store) as server:
-        updater = Thread(target=refresh_loop, args=(store, stop), daemon=True)
+        updater = Thread(target=refresh_loop, args=(store, stop), kwargs={"after_refresh": after_refresh}, daemon=True)
         updater.start()
         try:
             server.serve_forever()

@@ -69,6 +69,12 @@ class MarketStore:
                 CREATE TABLE IF NOT EXISTS bars (
                     day TEXT PRIMARY KEY, close TEXT NOT NULL, difference TEXT
                 );
+                CREATE TABLE IF NOT EXISTS signals (
+                    symbol TEXT NOT NULL,
+                    day TEXT NOT NULL,
+                    payload TEXT NOT NULL,
+                    PRIMARY KEY (symbol, day)
+                );
                 CREATE TABLE IF NOT EXISTS refresh (
                     month TEXT PRIMARY KEY, fetched_at TEXT NOT NULL
                 );
@@ -97,17 +103,36 @@ class MarketStore:
                 for day, close, diff in reversed(rows)]
 
 
-def refresh_loop(store, stop, fetch=fetch_month):
+    def save_signal(self, day, payload):
+        with closing(sqlite3.connect(self.path)) as db, db:
+            result = db.execute("INSERT OR IGNORE INTO signals VALUES (?, ?, ?)",
+                                (SYMBOL, day.isoformat(), json.dumps(payload, ensure_ascii=False)))
+        return result.rowcount == 1
+
+    def signals(self):
+        with closing(sqlite3.connect(self.path)) as db:
+            rows = db.execute("SELECT payload FROM signals ORDER BY day").fetchall()
+        return [json.loads(row[0]) for row in rows]
+
+
+def fresh_source(checked, now):
+    return checked is not None and timedelta(0) <= now - checked <= timedelta(minutes=70)
+
+
+def same_day_close(day, now):
+    return day == now.date() and now.weekday() < 5 and (now.hour, now.minute) >= (13, 30)
+
+
+def refresh_loop(store, stop, fetch=fetch_month, after_refresh=None):
     while not stop.is_set():
         now = datetime.now(TAIPEI)
         month = now.date().replace(day=1)
         for index in range(15):
             checked = store.checked_at(month)
             # 當月每 30 分鐘更新。跨月後重抓上月一次，以補齊月底。
-            valid_after = (now - timedelta(minutes=30) if index == 0 else
-                           datetime.combine((month + timedelta(days=32)).replace(day=1),
-                                            datetime.min.time(), TAIPEI))
-            if not checked or checked < valid_after:
+            valid_after = datetime.combine((month + timedelta(days=32)).replace(day=1),
+                                              datetime.min.time(), TAIPEI)
+            if index == 0 or not checked or checked < valid_after:
                 try:
                     store.save(month, fetch(month), datetime.now(TAIPEI))
                 except (OSError, ValueError, ArithmeticError, KeyError, TypeError, IndexError) as exc:
@@ -115,4 +140,6 @@ def refresh_loop(store, stop, fetch=fetch_month):
                 if stop.wait(1):
                     return
             month = (month - timedelta(days=1)).replace(day=1)
+        if after_refresh is not None:
+            after_refresh(datetime.now(TAIPEI))
         stop.wait(30 * 60)
