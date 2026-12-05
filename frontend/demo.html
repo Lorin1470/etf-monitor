@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>0050 行情展示｜ETF Monitor</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#eef3ee; color:#162e27; font:1rem/1.65 system-ui,sans-serif }
+main { max-width:42rem; margin:6vh auto; padding:1.5rem }
+section { background:white; border:1px solid #c6d4ca; border-radius:1rem; padding:1.5rem; margin:1rem 0 }
+h1,h2,p { margin:0 0 .6rem }
+strong { font-size:3rem; font-variant-numeric:tabular-nums }
+input { width:100%; accent-color:#10634f }
+output { display:block; color:#155841; font-weight:650 }
+</style>
+<main>
+<header>ETF Monitor · 模擬行情</header>
+<h1>0050 元大台灣50</h1>
+<section aria-label="模擬報價">
+<p>模擬價格（新台幣）</p><strong id="price">—</strong>
+<p id="change">正在取得模擬行情…</p>
+<label for="quote">調整模擬行情</label>
+<input id="quote" type="range" min="90" max="110" step=".1" value="100">
+</section>
+<section><h2>到價通知預覽</h2>
+<p>本次展示的目標價為 <span id="target">—</span> 元。將模擬行情拉到目標價或更低，即可查看通知內容。</p>
+<output id="notice" for="quote" aria-live="polite">讀取中…</output>
+</section>
+</main>
+<script src="app.js"></script>
+</html>

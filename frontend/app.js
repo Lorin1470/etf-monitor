@@ -1,0 +1,34 @@
+const field = id => document.getElementById(id);
+const quote = field('quote');
+let latestRequest = 0;
+
+async function refreshQuote() {
+  const request = ++latestRequest;
+  const url = new URL('/api/demo/quote', location.origin);
+  if (['localhost:8080', '127.0.0.1:8080'].includes(url.host)) {
+    url.port = '8000';
+  }
+  url.searchParams.set('price', quote.value);
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('讀取失敗');
+    const data = await response.json();
+    if (request !== latestRequest) return;
+    field('price').textContent = data.price.toFixed(2);
+    field('target').textContent = data.target.toFixed(2);
+    field('change').textContent = '相較模擬前收 ' + data.previous.toFixed(2) +
+      ' 元，變動 ' + data.changePercent.toFixed(2) + '%';
+    field('notice').textContent = data.triggered
+      ? '模擬通知：0050 已達目標價，目前為 ' + data.price.toFixed(2) + ' 元。'
+      : '等待到價';
+  } catch {
+    if (request !== latestRequest) return;
+    field('price').textContent = '—';
+    field('target').textContent = '—';
+    field('change').textContent = '無法取得行情，請確認後端已啟動，再調整滑桿重試。';
+    field('notice').textContent = '暫無判斷結果';
+  }
+}
+
+quote.addEventListener('input', refreshQuote);
+refreshQuote();
