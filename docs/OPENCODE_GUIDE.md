@@ -112,6 +112,16 @@ Agent 可用 `gh auth status`、`gh auth setup-git`。若已成功登入，之�
 
 OpenCode 可以從專案讀取 `AGENTS.md`。倉庫已經有這份指引，照自己的工作說明即可。 [專案指引載入方式](https://opencode.ai/docs/instructions/) · [Plan 和 Build 的用途](https://opencode.ai/docs/agents/)
 
+### Agent 問你要改哪裡時
+
+你可以補一句你要的結果。它可能先幫你找檔案，再問要看哪一頁、要不要實際改檔，或要上傳到哪個分支。下面這句適合還沒決定要怎麼改時使用。
+
+**貼到 OpenCode**
+
+```text
+先幫我看看和這件事有關的是哪些檔案。告訴我你建議改哪裡，等我看過再決定要不要改。
+```
+
 ## 5. 讓 Agent 實際改一個檔案
 
 ### 開工作分支
