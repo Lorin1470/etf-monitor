@@ -43,6 +43,19 @@
 | [D](docs/team/D.md) 測試、說明 | [tests](tests/README.md)、[需求](docs/REQUIREMENTS.md) |
 | [E](docs/team/E.md) 報告、簡報 | [專案規劃](docs/PROJECT_PLAN.md)、[決策紀錄](docs/DECISIONS.md) |
 
+## 組員工作分支
+
+| 組員 | 使用的工作分支 |
+| --- | --- |
+| B 網頁介面 | `team/b-frontend` |
+| C LINE 通知 | `team/c-line` |
+| D 功能測試與文件 | `team/d-testing` |
+| E 報告與簡報 | `team/e-presentation` |
+
+- 閱讀文件可以用 `main`。收到 B～E 明確的改檔指示後，先確認組員代號、工作區和分支，再切到其對應的既有工作分支。角色不明且會影響寫入位置時，先問組員代號。
+- 第一次切換時，從 GitHub 上的同名分支建立本機追蹤分支。已有本機分支就沿用。與遠端有差異或切換會影響尚未提交的變更時，先保留現況並回報，避免覆蓋或強制推送。
+- 明確收到上傳授權後，推送該組員的工作分支。審查時以工作分支為來源、`main` 為目標。分支對照用於協作，GitHub 的實際寫入權限由倉庫管理者授予。
+
 ## 現行程式的入口
 
 - [backend/server.py](backend/server.py) 是 Python 標準函式庫 HTTP 服務。`GET /api/market` 讀取收盤資料與策略結果，`GET /api/demo/quote` 回傳模擬行情及到價預覽。[market.py](backend/market.py) 處理證交所行情與 SQLite，[evaluate.py](backend/strategies/evaluate.py) 判斷三種策略。
