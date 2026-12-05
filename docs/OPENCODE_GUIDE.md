@@ -11,7 +11,7 @@ flowchart LR
     C --> D["在 OpenCode 開啟該資料夾"]
     D --> E["請 Agent 先讀，再做一項小修改"]
     E --> F["請 Agent 顯示差異，自己確認"]
-    F --> G["請 Agent 提交並上傳工作分支"]
+    F --> G["首次上傳完成 GitHub 登入，再推送工作分支"]
 ```
 
 ## 1. 安裝 OpenCode，選免費模型
@@ -53,35 +53,9 @@ Agent 通常會跑 `git --version`。看到 `git version …` 就可進下一步
 
 完成後如果 Agent 還是找不到 Git，先完全退出並重開 OpenCode Desktop，再請它重新查版本。
 
-## 3. 登入 GitHub，請 Agent 下載專案
+## 3. 請 Agent 下載公開倉庫
 
-用瀏覽器登入收到小組邀請的 GitHub 帳號，接受邀請。確認能開啟 [ETF Monitor 倉庫](https://github.com/Lorin1470/etf-monitor)。
-
-### 安裝 GitHub CLI 並登入
-
-在 OpenCode 的練習資料夾切到 **Build**。
-
-**貼到 OpenCode**
-
-```text
-請幫我檢查有沒有 GitHub CLI。沒有的話，用官方方式裝好，再帶我用瀏覽器登入 GitHub。
-```
-
-GitHub CLI 是 Agent 用來和 GitHub 溝通的小工具。若要手動安裝，可從 [GitHub CLI 官網](https://cli.github.com/) 下載。
-
-請 Agent 啟動 GitHub.com 的 HTTPS 瀏覽器登入。它通常會執行 `gh auth login --hostname github.com --git-protocol https --web`。有一次性代碼時，把代碼輸入 GitHub 的授權頁。若 OpenCode 沒能開啟互動式登入，請它把登入指令告訴你，在 OpenCode 內建終端機貼上執行，依畫面完成。密碼、驗證碼和 Token 由你在官方頁面處理。
-
-### 登入成功後
-
-在瀏覽器完成授權後，回到同一個對話。
-
-**貼到 OpenCode**
-
-```text
-我登入好了，請確認是我的 GitHub 帳號，並讓 Git 可以用這個登入下載或上傳專案。
-```
-
-Agent 可用 `gh auth status`、`gh auth setup-git`。若已成功登入，之後通常可直接沿用。 [GitHub 官方登入與憑證說明](https://docs.github.com/en/github-cli/github-cli/authenticating-with-github-cli)
+公開倉庫可直接下載。要上傳自己的工作分支時，再依第 6 節完成 GitHub 登入。
 
 ### 下載專案
 
@@ -91,7 +65,7 @@ Agent 可用 `gh auth status`、`gh auth setup-git`。若已成功登入，之�
 請把 https://github.com/Lorin1470/etf-monitor 下載到我剛選的資料夾，完成後告訴我專案放在哪。已經有一份就先幫我確認位置。
 ```
 
-如果 Agent 說找不到倉庫，先確認登入帳號和邀請。若能下載但無法推送，請管理者確認你有寫入權限。
+如果 Agent 說找不到倉庫，先核對網址是 `https://github.com/Lorin1470/etf-monitor`，並確認瀏覽器能開啟同一個網址。
 
 ## 4. 在 OpenCode 打開這份倉庫，先讀一次
 
@@ -156,6 +130,36 @@ OpenCode 可以從專案讀取 `AGENTS.md`。倉庫已經有這份指引，照�
 
 對照自己交代的工作，確認每個檔案都是這次要交的，內容沒有憑證或私人資料。發現多改的地方可以請 Agent 修完再看一次。
 
+## 6. 第一次上傳與請隊友審查
+
+用瀏覽器登入收到小組邀請的 GitHub 帳號，接受邀請。確認能開啟 [ETF Monitor 倉庫](https://github.com/Lorin1470/etf-monitor)。
+
+### 安裝 GitHub CLI 並登入
+
+在 OpenCode 的專案對話切到 **Build**。
+
+**貼到 OpenCode**
+
+```text
+請幫我檢查有沒有 GitHub CLI。沒有的話，用官方方式裝好，再帶我用瀏覽器登入 GitHub。
+```
+
+GitHub CLI 是 Agent 用來和 GitHub 溝通的小工具。若要手動安裝，可從 [GitHub CLI 官網](https://cli.github.com/) 下載。
+
+請 Agent 啟動 GitHub.com 的 HTTPS 瀏覽器登入。它通常會執行 `gh auth login --hostname github.com --git-protocol https --web`。有一次性代碼時，把代碼輸入 GitHub 的授權頁。若 OpenCode 沒能開啟互動式登入，請它把登入指令告訴你，在 OpenCode 內建終端機貼上執行，依畫面完成。密碼、驗證碼和 Token 由你在官方頁面處理。
+
+### 登入成功後
+
+在瀏覽器完成授權後，回到同一個對話。
+
+**貼到 OpenCode**
+
+```text
+我登入好了，請確認是我的 GitHub 帳號，並讓 Git 可以用這個登入下載或上傳專案。
+```
+
+Agent 可用 `gh auth status`、`gh auth setup-git`。若已成功登入，之後通常可直接沿用。 [GitHub 官方登入與憑證說明](https://docs.github.com/en/github-cli/github-cli/authenticating-with-github-cli)
+
 ### 做完一小段就上傳
 
 **貼到 OpenCode**
@@ -180,7 +184,7 @@ OpenCode 可以從專案讀取 `AGENTS.md`。倉庫已經有這份指引，照�
 
 | 畫面或狀況 | 可以先做什麼 |
 | --- | --- |
-| GitHub 顯示找不到倉庫 | 用收到邀請的帳號登入，確認邀請已接受。GitHub 登入與 OpenCode 的模型供應商連線是兩件事。 |
+| GitHub 顯示找不到倉庫 | 先確認網址及網路。要推送時才使用收到邀請的帳號登入。GitHub 登入與 OpenCode 的模型供應商連線是兩件事。 |
 | Agent 看不到組員手冊 | 確認 OpenCode 開的是 Agent 下載的專案資料夾，再確認目前分支已有手冊。 |
 | Agent 一直給建議，沒有改檔 | 確認正在使用 Build，請它直接改指定檔案，再請 Agent 顯示實際檔案差異。 |
 | 差異多出其他檔案 | 先暫停提交，點開差異確認來源，請 Agent 只收回它此次多做的改動。 |
