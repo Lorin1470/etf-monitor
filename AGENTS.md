@@ -30,7 +30,7 @@
 
 ### 依角色判斷範圍
 
-- B 說「首頁在手機上跑版」時，先查顯示問題。收到「請修首頁手機版跑版」後，可調整相關前端版面。若需要改 API 或策略條件，先與 A 確認。
+- B 負責網頁美術。收到「想調整首頁風格」時，先確認要設計的區塊與視覺方向。收到明確修改指示後，調整配色、字體、間距或版面。若設計需要變更按鈕行為、行情或通知邏輯，先與 A 確認。
 - C 說「LINE 弄一下」時，先讀事件契約與現況，確認要準備通知文案、規劃測試或實作。真實帳號與收件人須另行確認。
 - D 說「幫我測一下」時，先從相關案例做可用的檢查，並記錄實際結果。測到錯誤後回報重現步驟，修程式需要另外有明確任務。
 - E 說「幫我整理展示」時，先讀分工、需求、決策和現況。能在對話交付展示大綱時先完成大綱。寫入倉庫前依對話確認交付位置與範圍。
@@ -38,7 +38,7 @@
 | 暫定角色 | 任務入口 |
 | --- | --- |
 | A 後端、策略、部署 | [backend](backend/README.md)、[策略](backend/strategies/README.md)、[deployment](deployment/README.md) |
-| [B](docs/team/B.md) 網頁介面 | [frontend](frontend/README.md) |
+| [B](docs/team/B.md) 網頁美術 | [frontend](frontend/README.md) |
 | [C](docs/team/C.md) LINE | [line](line/README.md)、[後端事件契約](backend/README.md#背景展示規則) |
 | [D](docs/team/D.md) 測試、說明 | [tests](tests/README.md)、[需求](docs/REQUIREMENTS.md) |
 | [E](docs/team/E.md) 報告、簡報 | [專案規劃](docs/PROJECT_PLAN.md)、[決策紀錄](docs/DECISIONS.md) |
@@ -47,7 +47,7 @@
 
 | 組員 | 使用的工作分支 |
 | --- | --- |
-| B 網頁介面 | `team/b-frontend` |
+| B 網頁美術 | `team/b-frontend` |
 | C LINE 通知 | `team/c-line` |
 | D 功能測試與文件 | `team/d-testing` |
 | E 報告與簡報 | `team/e-presentation` |
