@@ -13,7 +13,7 @@
 ### 2. 想動手時，再開 OpenCode
 
 1. 從 [OpenCode Desktop 官網](https://opencode.ai/desktop) 下載你電腦適用的桌面版。
-2. 打開 OpenCode，先在「文件」裡建一個空白資料夾，例如 `ETF-練習`，選取它來開新對話。
+2. 在 Windows 的檔案總管打開「本機」，到 D 槽按右鍵選「新增 → 資料夾」，命名為 `code`。有 D 槽可用 `D:\code`，只有 C 槽可用 `C:\code`。如果 C 槽不讓你建立，就在自己的「文件」裡建 `code`。Mac 也可以在 Finder 的「文件」裡建 `code`。打開 OpenCode，先選這個 `code` 資料夾開新對話。
 3. 點聊天框下方的模型選擇器，選 **DeepSeek V4.1 Flash Free**。如果有 **Plan／Build** 選項，使用 **Build** 讓 Agent 能安裝工具和下載專案。
 
 **貼到 OpenCode**
@@ -26,7 +26,7 @@
 
 ### 3. 找到自己的手冊
 
-回到 OpenCode 首頁，開啟 Agent 回報的 `etf-monitor` 資料夾。它的最外層會有 `README.md` 和 `AGENTS.md`。開一個新對話，把下面的 B 換成自己的組員代號。
+回到 OpenCode 首頁，開啟 Agent 回報的 `etf-monitor` 資料夾，例如 `D:\code\etf-monitor` 或 `C:\code\etf-monitor`。它的最外層會有 `README.md` 和 `AGENTS.md`。開一個新對話，把下面的 B 換成自己的組員代號。
 
 **貼到 OpenCode**
 
