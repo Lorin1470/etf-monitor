@@ -12,7 +12,7 @@
 
 安裝 **OpenCode Desktop**，在模型清單選 **DeepSeek V4.1 Flash Free**。可以直接請 Agent 幫你裝 Git、下載這個倉庫，再從 OpenCode 打開下載好的 `etf-monitor` 資料夾。倉庫是公開的，閱讀和下載都可以先跳過 GitHub 登入。第一次要上傳時，再用瀏覽器登入並接受小組邀請。
 
-- **想看操作畫面**：開啟 [圖解手冊（PDF）](docs/OPENCODE_GUIDE.pdf)。
+- **想看操作畫面**：[點這裡看圖解手冊（PDF）](docs/OPENCODE_GUIDE.pdf)。建議在 GitHub 預覽頁右上點下載圖示（Download raw file），存到電腦後再開啟。
 - **想直接請 Agent 幫忙**：打開 [OpenCode 操作教學（Markdown）](docs/OPENCODE_GUIDE.md)，找到當下步驟的「貼到 OpenCode」文字框。按右上角的複製按鈕，再貼到 OpenCode 聊天框送出。
 
 ### 3. 找到自己的手冊

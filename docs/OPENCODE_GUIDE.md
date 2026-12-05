@@ -1,6 +1,6 @@
 # OpenCode Desktop 新手操作教學
 
-第一次只要做到第 3 步，找到自己的手冊就可以先停。想對照畫面時，可以開 [圖解 PDF](OPENCODE_GUIDE.pdf)。
+第一次只要做到第 3 步，找到自己的手冊就可以先停。想對照畫面時，[點這裡到圖解 PDF](OPENCODE_GUIDE.pdf)，再按 GitHub 預覽頁右上角的下載圖示（Download raw file）。建議下載到電腦後再開啟。
 
 看到「貼到 OpenCode」時，按文字框右上角的複製按鈕，貼到 **OpenCode 的聊天框**並送出。一次貼一段，等它回覆再往下。
 
