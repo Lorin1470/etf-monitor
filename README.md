@@ -4,15 +4,12 @@
 
 ## 第一次來，從這裡開始
 
-1. 從下表開啟自己的手冊，先做「第一次操作」。
-2. 需要修改倉庫檔案時，照 [OpenCode Desktop 新手教學](docs/OPENCODE_GUIDE.md) 安裝、選免費模型、開啟倉庫並試改一份文件。Agent 會從 [AGENTS.md](AGENTS.md) 讀取專案指引。
+目前先讓 A～C 把網站、視覺和 LINE 通知的方向接起來。想了解怎麼開始，可以從自己的手冊看看現有畫面和範例。
 
-| 組員 | 你的手冊 | 第一件事 |
-| --- | --- | --- |
-| B | [網頁美術](docs/team/B.md) | 截一張首頁，標出想先設計的區塊 |
-| C | [LINE 通知](docs/team/C.md) | 用模擬行情看通知預覽，整理訊息草稿 |
-| D | [功能測試與文件](docs/team/D.md) | 依案例測試 98 元門檻，記下結果 |
-| E | [報告與簡報](docs/team/E.md) | 向 A～D 收集成果，排出展示順序 |
+- B 可以從首頁選一個想調整的畫面，聊聊喜歡的配色或版面。 [網頁美術手冊](docs/team/B.md)
+- C 可以先看看網頁上的通知預覽，了解 LINE 之後要接在哪裡。 [LINE 通知手冊](docs/team/C.md)
+
+D、E 等 A～C 的成果有可試用的版本後，再接手測試和展示。想把專案開進 OpenCode 時，可參考 [OpenCode Desktop 新手教學](docs/OPENCODE_GUIDE.md)。
 
 分工沿用 [五人分工草案](docs/TEAM_ROLES.md)。實際負責人與交接範圍請全組確認。
 
