@@ -1,34 +1,32 @@
-# ETF Monitor
+# ETF Monitor｜0050 收盤監控
 
-ETF Monitor 是一個 ETF 價格監控與 LINE 自動通知系統的課程期末專題，目前已開始開發可用的 0050 收盤監控網站。首期支援 0050 元大台灣50，目標是讓長期指數投資者減少手動查看股價的時間。本專題不提供買賣建議、不預測市場，也不執行自動交易。
+這是五人小組的期末專題。網站可查看 0050 元大台灣50 的收盤價與歷史走勢，並試算到價、均線和單日跌幅三種條件。LINE 正式推播與通知歷史仍待整合。 [開啟展示網站](https://0050.minerdog.qzz.io/)
 
-公開網站已部署，可在 [0050.minerdog.qzz.io](https://0050.minerdog.qzz.io/) 查看。依[啟動說明](deployment/cloud/README.md)分別啟動前後端，可查詢證交所的歷史與最新收盤價，並檢查三種策略。設定儲存在目前瀏覽器。
+## 第一次來，從這裡開始
 
-## 預計功能
+1. 從下表開啟自己的手冊，先做「第一次操作」。
+2. 需要修改倉庫檔案時，照 [OpenCode Desktop 新手教學](docs/OPENCODE_GUIDE.md) 安裝、選免費模型、開啟倉庫並試改一份文件。Agent 會從 [AGENTS.md](AGENTS.md) 讀取專案指引。
 
-- 在網頁查看 0050 的最新可用價格、漲跌幅、歷史走勢及資料更新時間。
-- 依使用者設定發送到價、均線及單日跌幅通知。三種策略可獨立開關。
-- 透過 LINE 推播，規劃避免重複通知、冷卻時間、多條件合併及通知歷史。
-- 提供模擬行情及通知測試，方便期末展示。
-- 規劃本地及 Google Cloud 兩種 Linux 虛擬機環境，保留日後擴充其他 ETF 的空間。
+| 組員 | 你的手冊 | 第一件事 |
+| --- | --- | --- |
+| B | [網頁介面](docs/team/B.md) | 看電腦和手機版面，挑一個操作問題 |
+| C | [LINE 通知](docs/team/C.md) | 用模擬行情看通知預覽，整理訊息草稿 |
+| D | [功能測試與文件](docs/team/D.md) | 依案例測試 98 元門檻，記下結果 |
+| E | [報告與簡報](docs/team/E.md) | 向 A～D 收集成果，排出展示順序 |
 
-## 課程要求
+分工沿用 [五人分工草案](docs/TEAM_ROLES.md)。實際負責人與交接範圍請全組確認。
 
-期末專題須包含網頁／API、虛擬機及 LINE 推播。暫定以網頁滿足第一項，暫無公開 API 的開發規劃。是否符合要求，以及老師是否接受雲端虛擬機，均待確認。
+## 現在可以試什麼
 
-## 文件索引
+- 首頁可看收盤行情、近 60 個交易日走勢，並用「儲存並檢查條件」試算。設定存在目前的瀏覽器。
+- 點「開啟模擬行情」，把價格從 100 元拉到 98 元，可以看到到價通知**預覽**。
+- 虛擬機有獨立的背景展示規則，符合條件時儲存事件。LINE 正式發送、通知歷史與正式切換流程仍待整合。
 
-| 文件 | 內容 |
+## 其他文件
+
+| 想查的事 | 到哪裡看 |
 | --- | --- |
-| [專案規劃](docs/PROJECT_PLAN.md) | 目標、範圍與展示構想 |
-| [需求](docs/REQUIREMENTS.md) | 課程要求、功能與驗收重點 |
-| [初步架構](docs/ARCHITECTURE.md) | 行情、策略、通知與部署流程 |
-| [組員分工](docs/TEAM_ROLES.md) | 五位組員的暫定工作 |
-| [開發路線](docs/ROADMAP.md) | 階段、優先順序與完成條件 |
-| [開發入門](docs/DEVELOPMENT_GUIDE.md) | GitHub Desktop 與 Coding Agent 操作 |
-| [決策紀錄](docs/DECISIONS.md) | 已確認、暫定與待確認事項 |
-| [待辦與進度](docs/TODO.md) | 規劃及後續開發待辦 |
-| [協作規範](CONTRIBUTING.md) | 分支、提交與審查流程 |
-| [Coding Agent 規範](AGENTS.md) | 所有 Coding Agent 必須遵守的規則 |
-
-目錄用途見 [後端](backend/README.md)、[通知策略](backend/strategies/README.md)、[前端](frontend/README.md)、[LINE 通知](line/README.md)、[部署](deployment/README.md)及[測試](tests/README.md)。目錄結構可在正式開發前由組員討論調整。
+| 專題目標、老師要求、驗收範圍 | [專案規劃](docs/PROJECT_PLAN.md) · [需求](docs/REQUIREMENTS.md) |
+| 已決定什麼、還有哪些問題 | [決策紀錄](docs/DECISIONS.md) · [待辦](docs/TODO.md) · [開發路線](docs/ROADMAP.md) |
+| 程式放在哪裡 | [架構](docs/ARCHITECTURE.md) · [後端](backend/README.md) · [前端](frontend/README.md) · [LINE](line/README.md) · [測試](tests/README.md) · [部署](deployment/README.md) |
+| 如何交付修改 | [協作規範](CONTRIBUTING.md) · [OpenCode Desktop 新手教學](docs/OPENCODE_GUIDE.md) |

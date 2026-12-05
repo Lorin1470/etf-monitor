@@ -1,23 +1,23 @@
-# 開發入門
+# 開發與本機操作
 
-目前只進行規劃文件協作。開始前閱讀 [README](../README.md)、[協作規範](../CONTRIBUTING.md)、[Coding Agent 規範](../AGENTS.md)及本次任務對應的文件。
+第一次接手專案，請從 [OpenCode Desktop 新手教學](OPENCODE_GUIDE.md) 開始。安裝 Git、下載倉庫、開分支和上傳都可以請 Agent 協助。
 
-## 用 GitHub Desktop 修改文件
+## 在自己電腦開網站
 
-1. 啟動 GitHub Desktop 並登入 GitHub。取得私人倉庫存取權後，從 GitHub Desktop 使用 Clone repository，把倉庫複製到自己的電腦。若已經有一份本機倉庫，可用 Add local repository 加入。
-2. 選擇 `main`，先用 Fetch origin 檢查遠端更新，再依提示使用 Pull origin 下載更新。
-3. 在 Current branch 建立自己的分支，例如 `docs/update-team-roles`。開啟本機專案資料夾，用文字編輯器修改指定的 Markdown 文件。
-4. 回到 GitHub Desktop 的 Changes 檢查修改。確認檔案與內容正確後，填寫簡短訊息並提交到目前分支。Commit 是在本機保存一份修改紀錄。
-5. 使用 Publish branch 或 Push origin 將工作分支送到 GitHub，再從 GitHub Desktop 或 GitHub 網頁建立 Pull Request。確認目標分支是 `main`、來源是自己的分支，描述修改與驗證結果，再請相關組員審查。
+適合修改網頁或驗證程式時使用。先確認已安裝 Python 3，在終端機執行 `python3 --version`。Windows 可用 `py -3 --version`，下面的 `python3` 也一併換成 `py -3`。
 
-遇到合併衝突時，先查看受影響的檔案並和相關組員確認保留的內容。提交之後也可在同一工作分支修正，並再次推送更新合併申請。
+1. 用編輯器開整個專案資料夾，從編輯器開啟終端機。執行 `ls` 或 Windows 的 `dir`，看到 `README.md`、`backend` 和 `frontend` 就在正確的位置。
+2. 第一個終端機執行後端，保留視窗運作。
 
-## 用 Coding Agent 協助工作
+   ```sh
+   python3 backend/server.py
+   ```
 
-團隊允許以 Vibe Coding 協助開發。可依需要使用 OpenCode Desktop、Google Antigravity、ChatGPT 或 Codex，也可用 GitHub Desktop 管理分支與提交。團隊不強制採用特定工具或付費模型。
+3. 在同一資料夾開第二個終端機，執行網頁服務。
 
-把範圍、檔案及驗證方式說清楚，再請工具操作。規劃階段可用以下範例。
+   ```sh
+   python3 -m http.server 8080 --bind 127.0.0.1 --directory frontend
+   ```
 
-> 請使用繁體中文，先閱讀 AGENTS.md、README.md、docs/TEAM_ROLES.md 及 docs/DECISIONS.md。依我提供的內容，只修改 docs/TEAM_ROLES.md 的分工草案。請保留仍待確認的狀態，檢查文件連結及變更後，回報修改內容、驗證結果與待確認事項。此任務限 Markdown 文件。
-
-提交前由組員逐項檢查工具產生的差異與敘述。私人倉庫中的資料也應依組員授權處理，密碼、API 金鑰、LINE Token 及收件人資料不得貼給工具或提交到 GitHub。
+4. 在瀏覽器開 [http://localhost:8080](http://localhost:8080)。先用「開啟模擬行情」試滑桿。真實行情第一次載入需要時間，若仍無法顯示，保留錯誤文字給 A。
+5. 用完可在兩個終端機各按一次 `Ctrl+C` 停止。若出現「連接埠已被使用」，先確認是否已有一份專案服務正在跑。模擬頁本機設定使用 8080 和 8000，遇到其他服務占用時請先問 A。
