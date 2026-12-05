@@ -32,4 +32,8 @@ flowchart LR
 
 跟著 [OpenCode Desktop 新手教學](../OPENCODE_GUIDE.md) 開啟專案，像跟隊友說話就好。
 
-> 我是組員 C。幫我看看現在怎麼顯示通知預覽，再用假資料寫一則 LINE 通知範例。
+**貼到 OpenCode**
+
+```text
+我是組員 C。幫我看看現在怎麼顯示通知預覽，再用假資料寫一則 LINE 通知範例。
+```

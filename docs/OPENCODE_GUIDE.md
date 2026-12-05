@@ -2,6 +2,8 @@
 
 你只需要打開 **OpenCode Desktop** 和瀏覽器。請 Agent 代辦安裝工具、下載專案、開分支和交作業。你在瀏覽器完成 GitHub 登入，並在上傳前看一遍修改。
 
+看到「貼到 OpenCode」時，用文字框右上角的複製按鈕，把整段貼進 **OpenCode 的聊天輸入框**。先做眼前這一步，等 Agent 回覆再往下。
+
 ```mermaid
 flowchart LR
     A["安裝 OpenCode Desktop"] --> B["請 Agent 安裝工具，完成瀏覽器登入"]
@@ -23,37 +25,146 @@ flowchart LR
 
 ## 2. 請 Agent 檢查並協助安裝 Git
 
-1. 在 OpenCode 對話切到 **Build**，讓 Agent 可以執行安裝所需的系統工具。先說：「幫我看看這台電腦有沒有 Git，有的話告訴我版本。沒有的話，先告訴我你打算怎麼裝。」
-2. Agent 通常會跑 `git --version`。看到 `git version …` 就可進下一步。如果找不到 Git，可以回：「可以，請用你剛說的官方方式幫我安裝，安裝後再檢查版本。」
-3. 在 Windows，可以請 Agent 用 Windows 套件工具安裝 Git for Windows。若電腦沒有該工具或無法由 Agent 安裝，自己從 [Git for Windows 官方下載頁](https://git-scm.com/install/windows) 下載與電腦相符的安裝程式，按安裝畫面的指示完成。
-4. 在 Mac，可以請 Agent 啟動 Apple 的命令列工具安裝，裡面含 Git。出現 Apple 安裝視窗時，由你本人點選安裝。 [macOS 安裝說明](https://git-scm.com/install/mac)
-5. 若跳出權限詢問，先看它準備執行的操作是否與安裝 Git 有關，再允許該次操作。系統要求管理員確認時，你可以自己在系統視窗處理。密碼留在系統視窗。
-6. 完成後如果 Agent 還是找不到 Git，先完全退出並重開 OpenCode Desktop，再請它重新查版本。
+### 檢查 Git
+
+在 OpenCode 對話切到 **Build**，讓 Agent 可以執行安裝所需的系統工具。
+
+**貼到 OpenCode**
+
+```text
+幫我看看這台電腦有沒有 Git，有的話告訴我版本。沒有的話，先告訴我你打算怎麼裝。
+```
+
+### Git 還沒安裝時
+
+Agent 通常會跑 `git --version`。看到 `git version …` 就可進下一步。如果找不到 Git，請複製下面的安裝訊息。
+
+**貼到 OpenCode**
+
+```text
+可以，請用你剛說的官方方式幫我安裝，安裝後再檢查版本。
+```
+
+在 **Windows**，可以請 Agent 用 Windows 套件工具安裝 Git for Windows。若電腦沒有該工具或無法由 Agent 安裝，自己從 [Git for Windows 官方下載頁](https://git-scm.com/install/windows) 下載與電腦相符的安裝程式，按安裝畫面的指示完成。
+
+在 **macOS**，可以請 Agent 啟動 Apple 的命令列工具安裝，裡面含 Git。出現 Apple 安裝視窗時，由你本人點選安裝。 [macOS 安裝說明](https://git-scm.com/install/mac)
+
+若跳出權限詢問，先看它準備執行的操作是否與安裝 Git 有關，再允許該次操作。系統要求管理員確認時，你可以自己在系統視窗處理。密碼留在系統視窗。
+
+完成後如果 Agent 還是找不到 Git，先完全退出並重開 OpenCode Desktop，再請它重新查版本。
 
 ## 3. 登入 GitHub，請 Agent 下載專案
 
-1. 用瀏覽器登入收到小組邀請的 GitHub 帳號，接受邀請。確認能開啟 [ETF Monitor 倉庫](https://github.com/Lorin1470/etf-monitor)。
-2. 在 OpenCode 的練習資料夾用 **Build** 說：「請幫我檢查有沒有 GitHub CLI。沒有的話，用官方方式裝好，再帶我用瀏覽器登入 GitHub。」GitHub CLI 是 Agent 用來和 GitHub 溝通的小工具。若要手動安裝，可從 [GitHub CLI 官網](https://cli.github.com/) 下載。
-3. 請 Agent 啟動 GitHub.com 的 HTTPS 瀏覽器登入。它通常會執行 `gh auth login --hostname github.com --git-protocol https --web`。有一次性代碼時，把代碼輸入 GitHub 的授權頁。若 OpenCode 沒能開啟互動式登入，請它把登入指令告訴你，在 OpenCode 內建終端機貼上執行，依畫面完成。密碼、驗證碼和 Token 由你在官方頁面處理。
-4. 登入後回到對話說：「我登入好了，請確認是我的 GitHub 帳號，並讓 Git 可以用這個登入下載或上傳專案。」Agent 可用 `gh auth status`、`gh auth setup-git`。若已成功登入，之後通常可直接沿用。 [GitHub 官方登入與憑證說明](https://docs.github.com/en/github-cli/github-cli/authenticating-with-github-cli)
-5. 說：「請把 https://github.com/Lorin1470/etf-monitor 下載到我剛選的資料夾，完成後告訴我專案放在哪。已經有一份就先幫我確認位置。」如果 Agent 說找不到倉庫，先確認登入帳號和邀請；若能下載但無法推送，請管理者確認你有寫入權限。
+用瀏覽器登入收到小組邀請的 GitHub 帳號，接受邀請。確認能開啟 [ETF Monitor 倉庫](https://github.com/Lorin1470/etf-monitor)。
+
+### 安裝 GitHub CLI 並登入
+
+在 OpenCode 的練習資料夾切到 **Build**。
+
+**貼到 OpenCode**
+
+```text
+請幫我檢查有沒有 GitHub CLI。沒有的話，用官方方式裝好，再帶我用瀏覽器登入 GitHub。
+```
+
+GitHub CLI 是 Agent 用來和 GitHub 溝通的小工具。若要手動安裝，可從 [GitHub CLI 官網](https://cli.github.com/) 下載。
+
+請 Agent 啟動 GitHub.com 的 HTTPS 瀏覽器登入。它通常會執行 `gh auth login --hostname github.com --git-protocol https --web`。有一次性代碼時，把代碼輸入 GitHub 的授權頁。若 OpenCode 沒能開啟互動式登入，請它把登入指令告訴你，在 OpenCode 內建終端機貼上執行，依畫面完成。密碼、驗證碼和 Token 由你在官方頁面處理。
+
+### 登入成功後
+
+在瀏覽器完成授權後，回到同一個對話。
+
+**貼到 OpenCode**
+
+```text
+我登入好了，請確認是我的 GitHub 帳號，並讓 Git 可以用這個登入下載或上傳專案。
+```
+
+Agent 可用 `gh auth status`、`gh auth setup-git`。若已成功登入，之後通常可直接沿用。 [GitHub 官方登入與憑證說明](https://docs.github.com/en/github-cli/github-cli/authenticating-with-github-cli)
+
+### 下載專案
+
+**貼到 OpenCode**
+
+```text
+請把 https://github.com/Lorin1470/etf-monitor 下載到我剛選的資料夾，完成後告訴我專案放在哪。已經有一份就先幫我確認位置。
+```
+
+如果 Agent 說找不到倉庫，先確認登入帳號和邀請。若能下載但無法推送，請管理者確認你有寫入權限。
 
 ## 4. 在 OpenCode 打開這份倉庫，先讀一次
 
 1. 在 OpenCode 回到首頁，從開啟專案或新增專案的位置，選 Agent 回報的專案資料夾。挑最外層那個，裡面可以直接看到 `README.md`、`AGENTS.md`、`frontend` 和 `docs`。
 2. 在該專案開一個新對話，確認模型是 **DeepSeek V4.1 Flash Free**。想先了解文件，可以切到 **Plan**。
-3. 像平常說話就好。例如：「先看這個專案的 README 和 AGENTS.md。我是組員 D，幫我找我該看的手冊，告訴我第一個要做什麼，先別改檔案。」
-4. 確認回覆能指出 `docs/team/D.md`（或你的 B、C、E 手冊）和裡面的第一項工作。若它說找不到，先檢查專案是不是選成下載資料夾、空白練習資料夾或專案的子資料夾，再確認目前分支是否包含這些文件。
+
+### 找自己的手冊
+
+下面以 D 為例。請把組員字母換成自己的。
+
+**貼到 OpenCode**
+
+```text
+先看這個專案的 README 和 AGENTS.md。我是組員 D，幫我找我該看的手冊，告訴我第一個要做什麼，先別改檔案。
+```
+
+確認回覆能指出 `docs/team/D.md`（或你的 B、C、E 手冊）和裡面的第一項工作。若它說找不到，先檢查專案是不是選成下載資料夾、空白練習資料夾或專案的子資料夾，再確認目前分支是否包含這些文件。
 
 OpenCode 可以從專案讀取 `AGENTS.md`。倉庫已經有這份指引，照自己的工作說明即可。 [專案指引載入方式](https://opencode.ai/docs/instructions/) · [Plan 和 Build 的用途](https://opencode.ai/docs/agents/)
 
 ## 5. 讓 Agent 實際改一個檔案
 
-1. 在專案對話切到 **Build**，說：「我想做這次的測試文件，請先確認目前有沒有未交的修改，再從小組指定的版本開一個我的工作分支。」一般從最新的 `main` 開。若這份教學還在 `codex/team-handbooks`，而新工作會用到這份教學，先和小組確認基底分支。請 Agent 回報起點和分支名稱。
-2. 說清楚要改什麼。例如：「請在 D 的手冊補一句，手機測試時要記下瀏覽器版本。直接改那份文件就好，改完告訴我放在哪一段。」
-3. 改完先說：「把這次改動的檔名和修改前後給我看，也請檢查文件連結。先留在我電腦上。」對照自己交代的工作，確認每個檔案都是這次要交的，內容沒有憑證或私人資料。發現多改的地方可以請 Agent 修完再看一次。
-4. 確認後說：「這些修改可以交了。請幫我存成一筆 Git 提交，再推到 GitHub 的工作分支，完成後給我連結。」這一步請 Agent 只提交你確認過的檔案。第一次存提交時，如 Git 詢問作者資料，提供顯示名稱及 GitHub 可用的提交信箱，可選 GitHub 提供的 `noreply` 信箱。
-5. 要請組員審查時再說：「請用這個分支開一份草稿合併申請，寫上改了什麼、驗證結果和待確認事項，然後把連結給我。」有 GitHub CLI 時 Agent 可以代開。團隊指定的人確認後再合併。 [GitHub CLI 合併申請說明](https://docs.github.com/en/github-cli/github-cli/quickstart)
+### 開工作分支
+
+在專案對話切到 **Build**。
+
+**貼到 OpenCode**
+
+```text
+我想做這次的測試文件，請先確認目前有沒有未交的修改，再從小組指定的版本開一個我的工作分支。
+```
+
+一般從最新的 `main` 開。若這份教學還在 `codex/team-handbooks`，而新工作會用到這份教學，先和小組確認基底分支。請 Agent 回報起點和分支名稱。
+
+### 試著改一處
+
+下面以 D 的手冊為例。請換成你這次要修改的檔案和內容。
+
+**貼到 OpenCode**
+
+```text
+請在 D 的手冊補一句，手機測試時要記下瀏覽器版本。直接改那份文件就好，改完告訴我放在哪一段。
+```
+
+### 先看修改內容
+
+**貼到 OpenCode**
+
+```text
+把這次改動的檔名和修改前後給我看，也請檢查文件連結。先留在我電腦上。
+```
+
+對照自己交代的工作，確認每個檔案都是這次要交的，內容沒有憑證或私人資料。發現多改的地方可以請 Agent 修完再看一次。
+
+### 看過差異再上傳
+
+**貼到 OpenCode**
+
+```text
+這些修改可以交了。請幫我存成一筆 Git 提交，再推到 GitHub 的工作分支，完成後給我連結。
+```
+
+這一步請 Agent 只提交你確認過的檔案。第一次存提交時，如 Git 詢問作者資料，提供顯示名稱及 GitHub 可用的提交信箱，可選 GitHub 提供的 `noreply` 信箱。
+
+### 需要隊友審查時
+
+**貼到 OpenCode**
+
+```text
+請用這個分支開一份草稿合併申請，寫上改了什麼、驗證結果和待確認事項，然後把連結給我。
+```
+
+有 GitHub CLI 時 Agent 可以代開。團隊指定的人確認後再合併。 [GitHub CLI 合併申請說明](https://docs.github.com/en/github-cli/github-cli/quickstart)
 
 ## 卡住時先看這裡
 
