@@ -60,8 +60,12 @@ async function refresh() {
     if (request !== latestRequest) return;
     if (!response.ok) throw new Error(data.error);
     field('price').textContent = data.price.toFixed(2);
+    const trend = data.changePercent > 0 ? 'up' : data.changePercent < 0 ? 'down' : '';
+    const arrow = trend === 'up' ? '▲ ' : trend === 'down' ? '▼ ' : '';
     field('change').textContent = data.changePercent === null ? '（前收基準不可比較）' :
-      `${data.changePercent.toFixed(2)}%`;
+      `${arrow}${Math.abs(data.changePercent).toFixed(2)}%`;
+    for (const id of ['price', 'change']) field(id).classList.toggle('up', trend === 'up');
+    for (const id of ['price', 'change']) field(id).classList.toggle('down', trend === 'down');
     const checked = data.checkedAt ? new Date(data.checkedAt).toLocaleString('zh-TW', {
       timeZone: 'Asia/Taipei',
     }) : '尚未確認';
