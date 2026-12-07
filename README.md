@@ -51,6 +51,8 @@
 
 一小段是能單獨看出成果的改動，例如一個區塊的新樣式或一則能在模擬頁看到的通知。每段驗證通過後，Agent 會先存成一筆 Git 提交，再推到你的工作分支。想先自己看，可以直接說「這次先留本機」。
 
+B 推送到 `team/b-frontend` 後，等 Cloudflare Pages 部署完成，再重新整理 [0050test 線上預覽](https://0050test.minerdog.qzz.io/)。隊友可用同一個網址檢查新版，也可以開 [模擬行情](https://0050test.minerdog.qzz.io/demo.html)。
+
 第一次上傳前完成 GitHub 登入與協作者邀請。要請隊友審查時，可以請 Agent 開一份草稿合併申請，讓隊友查看修改內容。
 
 [照著做：第一次登入、推送與請隊友審查](docs/OPENCODE_GUIDE.md#5-完成一小段就讓-agent-上傳)
