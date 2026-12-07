@@ -19,7 +19,8 @@ async function refreshQuote() {
     field('change').textContent = '相較模擬前收 ' + data.previous.toFixed(2) +
       ' 元，變動 ' + data.changePercent.toFixed(2) + '%';
     field('notice').textContent = data.triggered
-      ? '模擬通知：0050 已達目標價，目前為 ' + data.price.toFixed(2) + ' 元。'
+      ? '【模擬】0050 到價提醒。現價 ' + data.price.toFixed(2) +
+        ' 元，已達 ' + data.target.toFixed(2) + ' 元門檻。'
       : '等待到價';
   } catch {
     if (request !== latestRequest) return;
