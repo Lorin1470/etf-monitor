@@ -95,4 +95,25 @@ flowchart LR
 我是組員 C，手機已經收得到測試訊息。請用假資料在聊天裡示範兩則 LINE 通知。一則只有到價，另一則同時到價和單日跌幅。每則都要看得到 0050、日期、價格和觸發原因。先讓我看看文字，先別改檔或發 LINE。
 ```
 
+## 把事件接上自動發送
+
+文字定案後，發送程式在 [line/notify.py](../../line/notify.py)。它讀 `signals` 的事件、組成上面三行文字、呼叫 LINE 的推播端點，並把成功送出的日期記在 `line_deliveries`，同一天同一標的不會重送。
+
+沒有憑證時先乾跑，看實際會送出的內容：
+
+```text
+python3 line/notify.py --dry-run
+```
+
+憑證只放環境變數，不要貼進聊天、截圖或提交：
+
+- `LINE_CHANNEL_ACCESS_TOKEN`：Messaging API 頻道的 Channel access token
+- `LINE_TO`：自己的 user ID，測試階段只填自己
+
+設定好後執行 `python3 line/notify.py` 就會真的推到手機。參數、去重與失敗處理見 [LINE 通知說明](../../line/README.md)。冷卻時間、訊息額度和 VM 排程還沒做，這段要和 A 一起確認。
+
+```text
+我是組員 C，發送程式已經好了。請幫我在本機用假資料乾跑一次，確認送出的文字，先不要真的呼叫 LINE。
+```
+
 第一次使用 Agent，可參考 [OpenCode Desktop 新手教學](../OPENCODE_GUIDE.md)。
