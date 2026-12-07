@@ -13,13 +13,22 @@
 1. 依 [OpenCode 教學](../OPENCODE_GUIDE.md) 請 Agent 切到 `team/b-frontend`。改完可直接 [請 Agent 開本機預覽](../DEVELOPMENT_GUIDE.md#請-agent-開啟本機預覽)。
 2. 首頁從 [index.html](../../frontend/index.html) 開始，模擬頁從 [demo.html](../../frontend/demo.html) 開始。請 Agent 依你確認的設計調整相關樣式。若發現設計需要改功能，把問題交給 A。
 3. 在瀏覽器開 [本機首頁](http://localhost:8080/)，改完存檔後重新整理。把視窗拉寬和縮窄各看一次，確認價格文字、圖表和按鈕沒有跑出畫面。想比較兩個版本時，可先存一筆 Git 紀錄，再 [請 Agent 比對或撤回](../DEVELOPMENT_GUIDE.md#想換回上一版時)。
+4. 本機確認後，請 Agent 提交並推送到 `team/b-frontend`。等 Cloudflare Pages 部署完成，再開 [0050test 線上預覽](https://0050test.minerdog.qzz.io/) 或 [線上模擬頁](https://0050test.minerdog.qzz.io/demo.html)。隊友可以用同一個網址看新版，這一步不用先合併主線。沒看到新版時，參考 [線上預覽步驟](../DEVELOPMENT_GUIDE.md#查看-b-分支的線上預覽)。
 
 ## 用 OpenCode 幫忙
 
 跟著 [OpenCode Desktop 新手教學](../OPENCODE_GUIDE.md) 開啟專案，像跟隊友說話就好。
 
-**貼到 OpenCode**
+**第一次試改時**
 
 ```text
-我是組員 B。請在我的工作分支把首頁收盤價的字放大，日期用淡一點的顏色。只改樣式。改完幫我開本機預覽，告訴我去哪個網址看。
+我是組員 B。請先確認目前分支和未提交的改動，再在 team/b-frontend 把首頁收盤價的字放大，日期用淡一點的顏色。只調整樣式。改完請開本機預覽，給我網址。這次先留本機。
 ```
+
+**本機看過、可以給隊友看時**
+
+```text
+這一小段我已在本機看過。請把這次改動提交並推送到 team/b-frontend，給我提交編號和 0050test 網址。如果能查到部署狀態，請確認是不是這一筆提交。
+```
+
+請隊友看版面時，附上預覽網址、提交編號和想請對方看的地方。例如「用手機開首頁，看看收盤價和更新時間有沒有擠在一起」。如果你們看到的版本不同，先核對部署的提交編號，再重新整理頁面。
