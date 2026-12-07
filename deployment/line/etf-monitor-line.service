@@ -1,0 +1,15 @@
+[Unit]
+Description=ETF Monitor LINE 通知發送（單次執行）
+After=network-online.target etf-monitor-api.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=<SERVICE_USER>
+WorkingDirectory=<PROJECT_DIR>
+EnvironmentFile=/etc/etf-monitor/line.env
+Environment=ETF_MONITOR_DB=/var/lib/etf-monitor/market.sqlite3
+Environment=ETF_MONITOR_RULES=/etc/etf-monitor-rules.json
+ExecStart=/usr/bin/python3 line/notify.py
+StandardOutput=journal
+StandardError=journal

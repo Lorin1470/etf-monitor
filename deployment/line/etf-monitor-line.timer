@@ -1,0 +1,10 @@
+[Unit]
+Description=ETF Monitor LINE 通知發送（排程範例，預設不安裝）
+
+[Timer]
+# 台北時間收盤後。VM 時區若為 UTC，請改成 07:10 或先設定時區。
+OnCalendar=Mon..Fri 15:10
+Persistent=true
+
+[Install]
+WantedBy=timers.target
