@@ -18,9 +18,12 @@ export default {
       const response = await fetch(upstream, {
         method: request.method,
         headers: { Accept: 'application/json' },
-        redirect: 'error',
+        redirect: 'manual',
         signal: AbortSignal.timeout(15000),
       });
+      if (response.status >= 300 && response.status < 400) {
+        return Response.json({ error: '行情服務回傳非預期的轉址' }, { status: 502, headers });
+      }
       return new Response(response.body, {
         status: response.status,
         headers: {
