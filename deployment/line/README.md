@@ -11,10 +11,12 @@ VM 上要有 `line/notify.py`（及 `tests/test_line_notify.py` 可選）。若�
 找出專案目錄與服務使用者，下面的 `<PROJECT_DIR>` 與 `<SERVICE_USER>` 都用這裡查到的值替換：
 
 ```sh
-systemctl cat etf-monitor-api | grep -E 'WorkingDirectory|User'
+systemctl show etf-monitor-api -p User -p Group -p ExecStart
 ```
 
 ## 1. 建立憑證檔
+
+目前 VM 的專案目錄為 `/opt/etf-monitor-demo`，使用者為 `nobody`、主群組為 `nogroup`。範本不另設 Group，由 systemd 使用主群組；使用者與群組名稱不一定相同。
 
 憑證只放在 VM 本機，不進 Git。用 root 建立，權限 `600`：
 
@@ -49,7 +51,7 @@ sudo -u <SERVICE_USER> test -w /var/lib/etf-monitor/market.sqlite3 && echo writa
 
 ```sh
 sudo cp etf-monitor-line.service /etc/systemd/system/
-sudo sed -i 's#<PROJECT_DIR>#/opt/etf-monitor#; s#<SERVICE_USER>#etf-monitor#' /etc/systemd/system/etf-monitor-line.service
+sudo sed -i 's#<PROJECT_DIR>#/opt/etf-monitor-demo#; s#<SERVICE_USER>#nobody#' /etc/systemd/system/etf-monitor-line.service
 sudo systemctl daemon-reload
 ```
 
@@ -58,13 +60,17 @@ sudo systemctl daemon-reload
 乾跑不會呼叫 LINE，只印出要送的內容。`systemctl start` 不能加參數，所以直接執行：
 
 ```sh
-sudo -u <SERVICE_USER> env $(sudo cat /etc/etf-monitor/line.env | xargs) \
+sudo -u <SERVICE_USER> env \
   ETF_MONITOR_DB=/var/lib/etf-monitor/market.sqlite3 \
   ETF_MONITOR_RULES=/etc/etf-monitor-rules.json \
   python3 <PROJECT_DIR>/line/notify.py --dry-run
 ```
 
-確認文字正確後，用服務送一次：
+乾跑不需要 Token 或收件 ID，勿用命令列展開憑證檔。
+
+2026-12-07 在既有 VM 查核：資料庫可由服務使用者寫入，乾跑可讀取事件；憑證檔尚不存在，LINE unit 尚未安裝，`curl -6 https://api.line.me/v2/bot/info` 無法解析 IPv6 位址。因此目前不能宣稱手機實際收訊可用。需另行確認 LINE 的對外連線方案及收件人，再測試真實發送；不要只安裝 timer 就視為完成。
+
+確認網路、憑證與測試收件人，並取得發送授權後，用服務送一次：
 
 ```sh
 sudo systemctl start etf-monitor-line

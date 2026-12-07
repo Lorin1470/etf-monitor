@@ -6,7 +6,6 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 User=<SERVICE_USER>
-Group=<SERVICE_USER>
 WorkingDirectory=<PROJECT_DIR>
 EnvironmentFile=/etc/etf-monitor/line.env
 Environment=ETF_MONITOR_DB=/var/lib/etf-monitor/market.sqlite3
