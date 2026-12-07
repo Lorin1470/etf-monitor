@@ -1,0 +1,65 @@
+name: VM 驗證與部署
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vm-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: python3 -m unittest discover -s tests -v
+      - run: node --test deployment/preview/worker.test.mjs
+      - run: bash -n deployment/cloud/deploy.sh deployment/cloud/setup-wif.sh
+      - run: git diff --check
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GCP_PROJECT: actual-budget-516601
+      VM_NAME: etf-monitor-demo
+      VM_ZONE: us-west1-b
+      CLOUDSDK_CORE_DISABLE_PROMPTS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: 確認部署身分已設定
+        env:
+          PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+          ACCOUNT: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+        run: test -n "$PROVIDER" && test -n "$ACCOUNT"
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
+      - name: 封裝並透過 IAP 上傳
+        run: |
+          git archive --format=tar.gz --output="/tmp/etf-${GITHUB_SHA}.tgz" "$GITHUB_SHA"
+          cp deployment/cloud/deploy.sh "/tmp/etf-deploy-${GITHUB_SHA}.sh"
+          gcloud compute scp --project="$GCP_PROJECT" --zone="$VM_ZONE" --tunnel-through-iap --ssh-key-expire-after=20m \
+            "/tmp/etf-${GITHUB_SHA}.tgz" "/tmp/etf-deploy-${GITHUB_SHA}.sh" \
+            "etfdeploy@${VM_NAME}:/tmp/"
+      - name: 切換版本前先停用開機覆寫舊版
+        run: |
+          gcloud compute instances add-metadata "$VM_NAME" --project="$GCP_PROJECT" --zone="$VM_ZONE" \
+            --metadata-from-file=startup-script=deployment/cloud/startup.sh
+      - name: 安裝版本並檢查，失敗回復
+        run: |
+          gcloud compute ssh "etfdeploy@${VM_NAME}" --project="$GCP_PROJECT" --zone="$VM_ZONE" --tunnel-through-iap --ssh-key-expire-after=20m \
+            --command="sudo bash /tmp/etf-deploy-${GITHUB_SHA}.sh /tmp/etf-${GITHUB_SHA}.tgz ${GITHUB_SHA}"
