@@ -4,5 +4,6 @@
 
 - [本地虛擬機](local/README.md)用於開發、測試及課程展示。
 - [Google Cloud 虛擬機](cloud/README.md)規劃用於持續監控及發送正式通知。
+- [B 分支前端預覽](preview/README.md)說明 `0050test.minerdog.qzz.io` 的自動部署與 A、B 分支分工。
 
 Docker 為暫定部署方式。兩種環境都先保留在規劃中，待老師確認雲端虛擬機是否符合課程要求。
