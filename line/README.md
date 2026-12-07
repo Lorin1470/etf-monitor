@@ -81,3 +81,7 @@ python3 -m unittest discover -s tests -v
 ```
 
 `tests/test_line_notify.py` 覆蓋文字組成、門檻與跌幅的取捨、條件排序、去重與失敗重試。實際推播需自備憑證，未納入自動測試。
+
+## 部署到 VM
+
+VM 上的安裝步驟、systemd unit 與憑證檔位置（由組員 A 執行）見 [deployment/line](../deployment/line/README.md)。預設不安裝排程，只提供手動執行。

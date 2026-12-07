@@ -116,4 +116,6 @@ python3 line/notify.py --dry-run
 我是組員 C，發送程式已經好了。請幫我在本機用假資料乾跑一次，確認送出的文字，先不要真的呼叫 LINE。
 ```
 
+要放上 VM 時，把 [LINE 部署說明](../../deployment/line/README.md) 交給 A。裡面有憑證檔位置、systemd unit 和檢查清單；預設不安裝排程，只提供手動執行。
+
 第一次使用 Agent，可參考 [OpenCode Desktop 新手教學](../OPENCODE_GUIDE.md)。
