@@ -1,5 +1,32 @@
 # Google Cloud 虛擬機
 
+## main 更新後自動部署
+
+由 A 檢查隊友的工作分支並透過 PR 合併 `main`。`.github/workflows/vm.yml` 對 PR 執行測試，只有 main 的 push 或 main 上的手動執行才會部署。B 的 Pages 預覽流程不變。
+
+GitHub Actions 使用 Google Workload Identity Federation 的短期憑證，透過既有 IAP SSH 傳送 Git 封裝；不需要 Google 私鑰或新增公開 SSH 埠。Action 版本固定為提交 SHA。參考 [Google 驗證 Action](https://github.com/google-github-actions/auth) 與 [IAP TCP 轉送](https://docs.cloud.google.com/iap/docs/using-tcp-forwarding)。
+
+### 一次性設定（管理者）
+
+1. 審查並確認 `setup-wif.sh` 所列的雲端存取權後，在登入 Google Cloud 的 Cloud Shell 執行 `bash deployment/cloud/setup-wif.sh --apply`。
+2. 僅信任倉庫 ID `1483211697`、`refs/heads/main`、本工作流程的 push／手動執行。專用帳號只可更新 ETF VM 的中繼資料；IAP 限定 `10.50.0.2:22`，另有部署需要的專案與操作狀態讀取權。
+3. 將輸出的 `GCP_WIF_PROVIDER`、`GCP_DEPLOY_SERVICE_ACCOUNT` 存入 GitHub 倉庫的 Actions **Variables**。它們是資源名稱，並非私鑰。
+4. 第一次切換前備份 VM 的 startup-script 中繼資料及目前版本。既有開機指令內嵌舊檔案，工作流程先換成只啟動現有版本的 `startup.sh`，成功後才切換版本，避免中繼資料更新失敗卻已上線新版。若版本安裝失敗，新的開機指令仍能啟動回復的舊版。保留既有 API、網頁與 Tunnel 的 systemd 設定。
+
+### 部署與回復
+
+版本位於 `/opt/etf-monitor/releases/<完整提交 SHA>`，`/opt/etf-monitor-demo` 是目前版本連結；第一次安裝會保留原目錄至 `/opt/etf-monitor/legacy.*`。部署鎖與 Actions concurrency 避免同時切換版本。
+
+部署前執行 Python 測試；切換後重新啟動 API、網頁，再檢查行情、98.1／98／97.9／100 元的模擬判斷，以及提供的 app.js 是否為本次版本。失敗會切回前一版本並重啟服務，工作流程維持失敗狀態，供 A 查看日誌。
+
+`/var/lib/etf-monitor/market.sqlite3`、`/etc/etf-monitor-rules.json`、Tunnel 設定及 `/etc/etf-monitor/line.env` 均在版本目錄之外，部署不覆寫。沒有自動資料庫遷移。舊版本保留，由管理者檢查後整理。
+
+同一提交可在 Actions 選擇重新執行。若要回到更早版本，以 PR 撤回造成問題的修改，再讓 main 部署；不要強制推送。
+
+### LINE 驗證界線
+
+部署程式不啟動 LINE，也不安裝或啟用 LINE timer。程式的去重目前僅涵蓋成功後的循序執行，並行或送出成功但回應遺失仍有重複風險；預設會讀取歷史事件，正式啟用前須處理過期事件及確認收件人。詳見 [LINE 部署說明](../line/README.md)。
+
 規劃使用 Google Cloud 的 Linux 虛擬機持續監控行情與發送正式 LINE 通知，並配置獨立網域。這裡預計記錄啟停方式、運作檢查、正式通知切換及成本管理。
 
 老師是否接受雲端虛擬機、主機規格、預算與切換流程均待確認。正式部署需要事先取得許可。
