@@ -3,8 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>0050 行情展示｜ETF Monitor</title>
-<script src="theme.js"></script>
-<link rel="stylesheet" href="theme.css">
+<script src="theme.js?v=2"></script>
+<link rel="stylesheet" href="theme.css?v=2">
 <style>
 :root {
   --bg:#EEF3EE; --text:#162E27; --card:#FFF; --line:#C6D4CA;
@@ -28,7 +28,10 @@ output { display:block; color:var(--notice); font-weight:650 }
 <main>
 <header class="page-heading">
   <span>ETF Monitor · 模擬行情</span>
-  <button type="button" id="themeToggle" aria-pressed="false" hidden>暗黑模式</button>
+  <button type="button" id="themeToggle" aria-label="暗黑模式" aria-pressed="false" title="切換為暗黑模式" hidden>
+    <span class="theme-moon" aria-hidden="true">☾</span>
+    <span class="theme-sun" aria-hidden="true">☀&#xFE0E;</span>
+  </button>
 </header>
 <h1>0050 元大台灣50</h1>
 <section aria-label="模擬報價">

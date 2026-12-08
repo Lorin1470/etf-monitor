@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 TAIPEI = ZoneInfo("Asia/Taipei")
 SYMBOL = "0050"
 HISTORY_LIMIT = 260
+CHART_LIMIT = 60
 SOURCE = "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY"
 
 
@@ -22,6 +23,22 @@ class Bar:
     day: date
     close: Decimal
     difference: Decimal | None
+    open: Decimal | None = None
+    high: Decimal | None = None
+    low: Decimal | None = None
+
+
+def candle_prices(row, columns, close):
+    if columns is not None:
+        try:
+            open_price, high, low = (Decimal(row[index].replace(",", "")) for index in columns)
+            if (all(value.is_finite() for value in (open_price, high, low))
+                    and 0 < low <= min(open_price, close)
+                    and max(open_price, close) <= high <= 1_000_000):
+                return open_price, high, low
+        except (ArithmeticError, AttributeError, IndexError):
+            pass
+    return None, None, None
 
 
 def parse_month(payload):
@@ -31,6 +48,10 @@ def parse_month(payload):
         raise ValueError("證交所未提供行情")
     fields = payload["fields"]
     columns = [fields.index(name) for name in ("日期", "收盤價", "漲跌價差")]
+    candle_fields = ("開盤價", "最高價", "最低價")
+    candle_columns = [fields.index(name) for name in candle_fields] if all(
+        name in fields for name in candle_fields
+    ) else None
     bars = []
     for row in payload["data"]:
         day, close, difference = [row[index] for index in columns]
@@ -46,7 +67,8 @@ def parse_month(payload):
             change = None
         if change is not None and not change.is_finite():
             change = None
-        bars.append(Bar(date(year + 1911, month, day), price, change))
+        bars.append(Bar(date(year + 1911, month, day), price, change,
+                        *candle_prices(row, candle_columns, price)))
     return bars
 
 
@@ -65,10 +87,19 @@ class MarketStore:
     def __init__(self, path):
         self.path = path
         with closing(sqlite3.connect(path)) as db, db:
+            # A separate table lets older releases keep writing bars after a rollback.
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS bars (
                     day TEXT PRIMARY KEY, close TEXT NOT NULL, difference TEXT
                 );
+                CREATE TABLE IF NOT EXISTS bar_ohlc (
+                    day TEXT PRIMARY KEY,
+                    open TEXT NOT NULL, high TEXT NOT NULL, low TEXT NOT NULL
+                );
+                CREATE TRIGGER IF NOT EXISTS invalidate_bar_ohlc AFTER INSERT ON bars
+                BEGIN
+                    DELETE FROM bar_ohlc WHERE day = NEW.day;
+                END;
                 CREATE TABLE IF NOT EXISTS signals (
                     symbol TEXT NOT NULL,
                     day TEXT NOT NULL,
@@ -90,6 +121,10 @@ class MarketStore:
                 (bar.day.isoformat(), str(bar.close),
                  None if bar.difference is None else str(bar.difference)) for bar in bars
             ])
+            db.executemany("INSERT OR REPLACE INTO bar_ohlc VALUES (?, ?, ?, ?)", [
+                (bar.day.isoformat(), str(bar.open), str(bar.high), str(bar.low))
+                for bar in bars if bar.open is not None and bar.high is not None and bar.low is not None
+            ])
             db.execute("INSERT OR REPLACE INTO refresh VALUES (?, ?)",
                        (month.isoformat(), checked_at.isoformat()))
 
@@ -101,11 +136,14 @@ class MarketStore:
 
     def recent(self, today, limit=HISTORY_LIMIT):
         with closing(sqlite3.connect(self.path)) as db:
-            rows = db.execute("SELECT day, close, difference FROM bars WHERE day <= ? "
-                              "ORDER BY day DESC LIMIT ?", (today.isoformat(), limit)).fetchall()
-        return [Bar(date.fromisoformat(day), Decimal(close), Decimal(diff) if diff is not None else None)
-                for day, close, diff in reversed(rows)]
-
+            rows = db.execute("""
+                SELECT bars.day, bars.close, bars.difference, bar_ohlc.open, bar_ohlc.high, bar_ohlc.low
+                FROM bars LEFT JOIN bar_ohlc ON bars.day = bar_ohlc.day
+                WHERE bars.day <= ? ORDER BY bars.day DESC LIMIT ?
+            """, (today.isoformat(), limit)).fetchall()
+        return [Bar(date.fromisoformat(day), Decimal(close),
+                    *(Decimal(value) if value is not None else None for value in prices))
+                for day, close, *prices in reversed(rows)]
 
     def shared_rules(self):
         with closing(sqlite3.connect(self.path)) as db:
@@ -141,12 +179,16 @@ def refresh_loop(store, stop, fetch=fetch_month, after_refresh=None):
     while not stop.is_set():
         now = datetime.now(TAIPEI)
         month = now.date().replace(day=1)
+        missing_candle_months = {
+            bar.day.replace(day=1) for bar in store.recent(now.date(), CHART_LIMIT)
+            if bar.open is None
+        }
         for index in range(15):
             checked = store.checked_at(month)
-            # 當月每 30 分鐘更新。跨月後重抓上月一次，以補齊月底。
+            # 當月每 30 分鐘更新，跨月重抓上月。已封存月份缺日 K 線時一起補抓。
             valid_after = datetime.combine((month + timedelta(days=32)).replace(day=1),
                                               datetime.min.time(), TAIPEI)
-            if index == 0 or not checked or checked < valid_after:
+            if index == 0 or not checked or checked < valid_after or month in missing_candle_months:
                 try:
                     store.save(month, fetch(month), datetime.now(TAIPEI))
                 except (OSError, ValueError, ArithmeticError, KeyError, TypeError, IndexError) as exc:

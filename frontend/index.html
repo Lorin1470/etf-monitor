@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>0050 監控｜ETF Monitor</title>
-<script src="theme.js"></script>
-<link rel="stylesheet" href="theme.css">
+<script src="theme.js?v=2"></script>
+<link rel="stylesheet" href="theme.css?v=2">
 <style>
 :root {
   --bg:#F8FAFC; --card:#FFFFFF; --line:#E2E8F0; --text:#0F172A; --muted:#64748B;
@@ -97,9 +97,16 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .channels input { width:100%; max-width:26rem; padding:.4rem .55rem; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--muted) }
 
 /* Chart */
+.chart-modes { display:inline-flex; gap:.25rem; padding:.2rem; border:1px solid var(--line); border-radius:10px; background:var(--bg) }
+.chart-modes button {
+  margin:0; padding:.3rem .7rem; background:transparent; color:var(--muted);
+  border-radius:7px; font-size:.85rem;
+}
+.chart-modes button[aria-pressed="true"] { background:var(--card); color:var(--text); border-color:var(--line); box-shadow:var(--shadow) }
+.chart-note { margin:.35rem 0 0 }
 .chart-head { display:flex; flex-wrap:wrap; gap:.6rem 1rem; justify-content:space-between; align-items:baseline; margin-bottom:.8rem }
 .legend { display:flex; flex-wrap:wrap; gap:.9rem; margin:0; padding:0; list-style:none; font-size:.8rem; color:var(--muted) }
-.legend li { display:flex; align-items:center; gap:.35rem }
+.legend li:not([hidden]) { display:flex; align-items:center; gap:.35rem }
 .legend i { width:.9rem; height:.2rem; border-radius:999px; display:inline-block }
 canvas { display:block; width:100%; height:auto; border-radius:10px }
 table { width:100%; border-collapse:collapse; font-size:.9rem }
@@ -114,7 +121,10 @@ th { color:var(--muted); font-weight:600 }
     <h1>0050 元大台灣50</h1>
     <p id="status" role="status">正在讀取證交所收盤行情…</p>
   </div>
-  <button type="button" id="themeToggle" aria-pressed="false" hidden>暗黑模式</button>
+  <button type="button" id="themeToggle" aria-label="暗黑模式" aria-pressed="false" title="切換為暗黑模式" hidden>
+    <span class="theme-moon" aria-hidden="true">☾</span>
+    <span class="theme-sun" aria-hidden="true">☀&#xFE0E;</span>
+  </button>
 </header>
 
 <section class="card hero" aria-label="最新收盤報價">
@@ -181,23 +191,39 @@ th { color:var(--muted); font-weight:600 }
 <section class="card" aria-label="走勢與均線圖表">
   <div class="chart-head">
     <h2>近 60 個交易日</h2>
-    <ul class="legend">
-      <li><i style="background:var(--chart)"></i>收盤</li>
-      <li><i style="background:var(--ma5)"></i>5 日</li>
-      <li><i style="background:var(--ma20)"></i>20 日</li>
-      <li><i style="background:var(--ma60)"></i>60 日</li>
-    </ul>
+    <div class="chart-modes" role="group" aria-label="圖表類型">
+      <button type="button" id="closeChart" aria-pressed="true" aria-controls="history">收盤走勢</button>
+      <button type="button" id="candleChart" aria-pressed="false" aria-controls="history">日 K 線</button>
+    </div>
   </div>
+  <ul class="legend">
+    <li id="closeLegend"><i style="background:var(--chart)"></i>收盤</li>
+    <li class="candle-only" hidden><i style="background:var(--up)"></i>收高於開</li>
+    <li class="candle-only" hidden><i style="background:var(--down)"></i>收低於開</li>
+    <li><i style="background:var(--ma5)"></i>5 日</li>
+    <li><i style="background:var(--ma20)"></i>20 日</li>
+    <li><i style="background:var(--ma60)"></i>60 日</li>
+  </ul>
+  <p id="chartNote" class="chart-note muted small" role="status" hidden></p>
   <canvas id="history" width="960" height="320" aria-label="近 60 個交易日收盤價與 5、20、60 日均線"></canvas>
 </section>
 
 <details class="card">
-  <summary>查看歷史收盤價</summary>
-  <table><thead><tr><th scope="col">日期</th><th scope="col">收盤價</th></tr></thead><tbody id="prices"></tbody></table>
+  <summary id="historySummary">查看歷史收盤價</summary>
+  <table>
+    <thead><tr>
+      <th scope="col">日期</th>
+      <th scope="col" class="candle-only" hidden>開盤價</th>
+      <th scope="col" class="candle-only" hidden>最高價</th>
+      <th scope="col" class="candle-only" hidden>最低價</th>
+      <th scope="col">收盤價</th>
+    </tr></thead>
+    <tbody id="prices"></tbody>
+  </table>
 </details>
 
 <p><a href="demo.html">開啟模擬行情</a></p>
 </main>
-<script src="monitor.js?v=20261208-3"></script>
+<script src="monitor.js?v=20261208-4"></script>
 </body>
 </html>
