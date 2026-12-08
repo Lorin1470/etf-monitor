@@ -1,0 +1,11 @@
+:root { color-scheme:light }
+:root[data-theme="dark"] { color-scheme:dark }
+.page-heading {
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:.6rem;
+}
+#themeToggle {
+  margin:0; padding:.35rem .75rem; border:1px solid var(--line); border-radius:8px;
+  background:var(--card); color:var(--text); font:inherit; font-size:.9rem; cursor:pointer;
+}
+#themeToggle[aria-pressed="true"] { border-color:var(--chart) }
+#themeToggle:focus-visible { outline:2px solid var(--chart); outline-offset:2px }

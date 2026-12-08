@@ -4,29 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>0050 監控｜ETF Monitor</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="theme.css">
 <style>
 :root {
-  color-scheme: light dark;
   --bg:#F8FAFC; --card:#FFFFFF; --line:#E2E8F0; --text:#0F172A; --muted:#64748B;
   --up:#C62828; --down:#1B7F3B;
   --chart:#0F766E; --ma5:#D97706; --ma20:#2563EB; --ma60:#7C3AED;
   --pill-ok-bg:#DCFCE7; --pill-ok-fg:#166534;
   --pill-warn-bg:#FEF3C7; --pill-warn-fg:#92400E;
   --pill-muted-bg:#E2E8F0; --pill-muted-fg:#475569;
-  --date:#94A3B8;
+  --button-text:#FFF;
   --shadow:0 1px 2px rgba(15,23,42,.06);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg:#0F172A; --card:#1E293B; --line:#334155; --text:#E2E8F0; --muted:#94A3B8;
-    --up:#F87171; --down:#4ADE80;
-    --chart:#5EEAD4; --ma5:#FBBF24; --ma20:#60A5FA; --ma60:#C4B5FD;
-    --pill-ok-bg:#14532D; --pill-ok-fg:#BBF7D0;
-    --pill-warn-bg:#78350F; --pill-warn-fg:#FDE68A;
-    --pill-muted-bg:#334155; --pill-muted-fg:#CBD5E1;
-    --date:#64748B;
-    --shadow:0 1px 2px rgba(0,0,0,.3);
-  }
+:root[data-theme="dark"] {
+  --bg:#0F172A; --card:#1E293B; --line:#334155; --text:#E2E8F0; --muted:#94A3B8;
+  --up:#F87171; --down:#4ADE80;
+  --chart:#5EEAD4; --ma5:#FBBF24; --ma20:#60A5FA; --ma60:#C4B5FD;
+  --pill-ok-bg:#14532D; --pill-ok-fg:#BBF7D0;
+  --pill-warn-bg:#78350F; --pill-warn-fg:#FDE68A;
+  --pill-muted-bg:#334155; --pill-muted-fg:#CBD5E1;
+  --button-text:#0F172A;
+  --shadow:0 1px 2px rgba(0,0,0,.3);
 }
 * { box-sizing:border-box }
 body {
@@ -56,7 +55,7 @@ a { color:inherit }
 #price.down, #change.down { color:var(--down) }
 .hero-meta { display:flex; flex-direction:column; gap:.35rem; align-items:flex-start; min-width:14rem }
 .hero-meta p { margin:0; font-size:.85rem; color:var(--muted) }
-#timestamp { color:var(--date); font-size:.8rem }
+#timestamp { color:var(--muted); font-size:.8rem }
 .pills { display:flex; flex-wrap:wrap; gap:.4rem }
 .pill {
   display:inline-flex; align-items:center; gap:.35rem;
@@ -87,7 +86,7 @@ fieldset { border:0; padding:0; margin:.6rem 0 }
 .advanced fieldset { border:1px solid var(--line); border-radius:10px; padding:.6rem .9rem; margin:.6rem 0 }
 button {
   margin-top:1rem; padding:.55rem 1.1rem; border:1px solid transparent; border-radius:10px;
-  background:var(--chart); color:#fff; font-size:.95rem; font-weight:650; cursor:pointer;
+  background:var(--chart); color:var(--button-text); font-size:.95rem; font-weight:650; cursor:pointer;
 }
 button:hover { filter:brightness(1.08) }
 button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible {
@@ -110,9 +109,12 @@ th { color:var(--muted); font-weight:600 }
 </head>
 <body>
 <main>
-<header>
-  <h1>0050 元大台灣50</h1>
-  <p id="status" role="status">正在讀取證交所收盤行情…</p>
+<header class="page-heading">
+  <div>
+    <h1>0050 元大台灣50</h1>
+    <p id="status" role="status">正在讀取證交所收盤行情…</p>
+  </div>
+  <button type="button" id="themeToggle" aria-pressed="false" hidden>暗黑模式</button>
 </header>
 
 <section class="card hero" aria-label="最新收盤報價">
@@ -196,6 +198,6 @@ th { color:var(--muted); font-weight:600 }
 
 <p><a href="demo.html">開啟模擬行情</a></p>
 </main>
-<script src="monitor.js?v=20261208-2"></script>
+<script src="monitor.js?v=20261208-3"></script>
 </body>
 </html>

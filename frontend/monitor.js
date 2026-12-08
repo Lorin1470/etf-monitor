@@ -274,6 +274,7 @@ for (const id of ['target', 'sellTarget']) {
 
 setPill('marketState', marketSession().text, marketSession().variant);
 window.addEventListener('resize', () => chart(chartHistory));
+document.addEventListener('themechange', () => chart(chartHistory));
 loadRules();
 refresh();
 setInterval(refresh, 60_000);
