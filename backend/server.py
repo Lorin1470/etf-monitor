@@ -1,6 +1,7 @@
 """0050 收盤行情與策略 API。"""
 import json
 import os
+import sqlite3
 from datetime import datetime
 from pathlib import Path
 from threading import Event, Thread
@@ -10,18 +11,22 @@ from urllib.parse import parse_qs, urlsplit
 
 if __package__:
     from .market import SYMBOL, TAIPEI, MarketStore, fresh_source, refresh_loop, same_day_close
-    from .monitor import check_rules, options
+    from .monitor import check_rules, current_rules, options, parse_rules
     from .strategies.evaluate import comparable, evaluate
 else:
     from market import SYMBOL, TAIPEI, MarketStore, fresh_source, refresh_loop, same_day_close
-    from monitor import check_rules, options
+    from monitor import check_rules, current_rules, options, parse_rules
     from strategies.evaluate import comparable, evaluate
 
 
+LOCAL_ORIGINS = {"http://localhost:8080", "http://127.0.0.1:8080"}
+
+
 class MonitorServer(ThreadingHTTPServer):
-    def __init__(self, address, store):
+    def __init__(self, address, store, rules_file=None):
         super().__init__(address, QuoteHandler)
         self.store = store
+        self.rules_file = rules_file
 
 
 class QuoteHandler(BaseHTTPRequestHandler):
@@ -33,10 +38,45 @@ class QuoteHandler(BaseHTTPRequestHandler):
         self.send_header("Vary", "Origin")
         self.send_header("Cache-Control", "no-store")
         origin = self.headers.get("Origin")
-        if origin in ("http://localhost:8080", "http://127.0.0.1:8080"):
+        if origin in LOCAL_ORIGINS:
             self.send_header("Access-Control-Allow-Origin", origin)
         self.end_headers()
         self.wfile.write(body)
+
+    def do_OPTIONS(self):
+        origin = self.headers.get("Origin")
+        if self.path != "/api/market" or origin not in LOCAL_ORIGINS:
+            self.reply(403, {"error": "不支援的來源"})
+            return
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", origin)
+        self.send_header("Access-Control-Allow-Methods", "GET, POST")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Vary", "Origin")
+        self.end_headers()
+
+    def do_POST(self):
+        if self.path != "/api/market":
+            self.reply(404, {"error": "找不到資源"})
+            return
+        if self.headers.get_content_type() != "application/json":
+            self.reply(415, {"error": "請使用 JSON"})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 2048:
+                raise ValueError
+            payload = json.loads(self.rfile.read(length), parse_float=Decimal)
+            rules = {key: str(value) for key, value in parse_rules(payload).items()}
+        except (ValueError, ArithmeticError):
+            self.reply(400, {"error": "請檢查策略門檻、均線天數和百分比"})
+            return
+        try:
+            self.server.store.save_shared_rules(rules)
+        except sqlite3.Error:
+            self.reply(503, {"error": "目前無法儲存規則"})
+            return
+        self.reply(200, {"rules": rules})
 
     def do_GET(self):
         url = urlsplit(self.path)
@@ -46,6 +86,13 @@ class QuoteHandler(BaseHTTPRequestHandler):
             self.reply(400, {"error": "查詢參數過多"})
             return
         if url.path == "/api/market":
+            if query.get("config") == ["1"]:
+                try:
+                    rules = current_rules(self.server.store, self.server.rules_file)
+                    self.reply(200, {"rules": {key: str(value) for key, value in rules.items()}})
+                except (OSError, ValueError, sqlite3.Error):
+                    self.reply(503, {"error": "目前無法讀取規則"})
+                return
             self.market(query)
             return
         if url.path != "/api/demo/quote":
@@ -68,9 +115,13 @@ class QuoteHandler(BaseHTTPRequestHandler):
 
     def market(self, query):
         try:
-            rules = options(query)
+            rules = (current_rules(self.server.store, self.server.rules_file)
+                     if query.get("shared") == ["1"] else options(query))
         except (ValueError, InvalidOperation):
             self.reply(400, {"error": "請檢查策略門檻、均線天數和百分比"})
+            return
+        except (OSError, sqlite3.Error):
+            self.reply(503, {"error": "目前無法讀取規則"})
             return
         now = datetime.now(TAIPEI)
         today = now.date()
@@ -104,13 +155,13 @@ if __name__ == "__main__":
     database = Path(os.environ.get("ETF_MONITOR_DB", "etf-monitor.sqlite3"))
     store = MarketStore(database)
     stop = Event()
-    rules_file = os.environ.get("ETF_MONITOR_RULES")
+    rules_path = os.environ.get("ETF_MONITOR_RULES")
+    rules_file = Path(rules_path) if rules_path else None
 
     def after_refresh(now):
-        if rules_file:
-            check_rules(store, Path(rules_file), now)
+        check_rules(store, rules_file, now)
 
-    with MonitorServer(("127.0.0.1", 8000), store) as server:
+    with MonitorServer(("127.0.0.1", 8000), store, rules_file) as server:
         updater = Thread(target=refresh_loop, args=(store, stop), kwargs={"after_refresh": after_refresh}, daemon=True)
         updater.start()
         try:

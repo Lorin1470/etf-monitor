@@ -9,7 +9,7 @@ def comparable(before, after):
     return abs(delta - after.difference) <= Decimal("0.02") and abs(delta) <= before.close * Decimal("0.11")
 
 
-def evaluate(bars, target=None, days=None, below=Decimal(0), drop=None, blocked=None):
+def evaluate(bars, target=None, days=None, below=Decimal(0), drop=None, blocked=None, sell=None):
     results = []
     if not blocked and len(bars) < 2:
         blocked = "收盤資料不足"
@@ -21,7 +21,7 @@ def evaluate(bars, target=None, days=None, below=Decimal(0), drop=None, blocked=
                         "reason": blocked or reason})
 
     if blocked:
-        for name, enabled in (("到價", target), ("均線", days), ("單日跌幅", drop)):
+        for name, enabled in (("到價", target), ("賣出到價", sell), ("均線", days), ("單日跌幅", drop)):
             if enabled is not None:
                 add(name)
         return results
@@ -29,6 +29,8 @@ def evaluate(bars, target=None, days=None, below=Decimal(0), drop=None, blocked=
     price = bars[-1].close
     if target is not None:
         add("到價", price <= target, float(target))
+    if sell is not None:
+        add("賣出到價", price >= sell, float(sell))
     if days is not None:
         window = bars[-days:]
         if len(window) < days:

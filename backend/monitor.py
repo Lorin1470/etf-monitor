@@ -16,6 +16,7 @@ def options(query):
     values = {}
     for name, minimum, maximum in (
         ("target", Decimal("0.01"), Decimal("1000000")),
+        ("sell", Decimal("0.01"), Decimal("1000000")),
         ("days", Decimal(1), Decimal(HISTORY_LIMIT)),
         ("below", Decimal(0), Decimal(100)),
         ("drop", Decimal("0.01"), Decimal(100)),
@@ -39,7 +40,7 @@ def options(query):
 def parse_rules(payload):
     if not isinstance(payload, dict):
         raise ValueError("規則設定必須為 JSON 物件")
-    known = {"target", "days", "below", "drop"}
+    known = {"target", "sell", "days", "below", "drop"}
     if any(key not in known or type(value) not in (int, float, Decimal, str)
            for key, value in payload.items()):
         raise ValueError("不支援的規則欄位或值")
@@ -62,12 +63,23 @@ def record_signal(store, rules, now):
         return False
     return store.save_signal(today, {"symbol": SYMBOL, "date": today.isoformat(),
                                       "price": float(bars[-1].close), "conditions": matched,
+                                      "thresholds": {key: float(rules[key]) for key in ("target", "sell")
+                                                     if key in rules},
                                       "evaluatedAt": now.isoformat()})
+
+
+def current_rules(store, rules_file):
+    saved = store.shared_rules()
+    if saved is not None:
+        return parse_rules(saved)
+    if rules_file is None:
+        return {}
+    return parse_rules(json.loads(rules_file.read_text(), parse_float=Decimal))
 
 
 def check_rules(store, rules_file, now):
     try:
-        rules = parse_rules(json.loads(rules_file.read_text(), parse_float=Decimal))
+        rules = current_rules(store, rules_file)
         if record_signal(store, rules, now):
             logging.info("已記錄 %s 的條件事件", now.date())
     except (OSError, ValueError, sqlite3.Error) as exc:

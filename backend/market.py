@@ -75,6 +75,10 @@ class MarketStore:
                     payload TEXT NOT NULL,
                     PRIMARY KEY (symbol, day)
                 );
+                CREATE TABLE IF NOT EXISTS shared_rules (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    payload TEXT NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS refresh (
                     month TEXT PRIMARY KEY, fetched_at TEXT NOT NULL
                 );
@@ -102,6 +106,16 @@ class MarketStore:
         return [Bar(date.fromisoformat(day), Decimal(close), Decimal(diff) if diff is not None else None)
                 for day, close, diff in reversed(rows)]
 
+
+    def shared_rules(self):
+        with closing(sqlite3.connect(self.path)) as db:
+            row = db.execute("SELECT payload FROM shared_rules WHERE id = 1").fetchone()
+        return json.loads(row[0]) if row else None
+
+    def save_shared_rules(self, rules):
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("INSERT OR REPLACE INTO shared_rules VALUES (1, ?)",
+                       (json.dumps(rules),))
 
     def save_signal(self, day, payload):
         with closing(sqlite3.connect(self.path)) as db, db:

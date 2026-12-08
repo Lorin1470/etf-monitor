@@ -4,44 +4,198 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>0050 監控｜ETF Monitor</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg:#F8FAFC; --card:#FFFFFF; --line:#E2E8F0; --text:#0F172A; --muted:#64748B;
+  --up:#C62828; --down:#1B7F3B;
+  --chart:#0F766E; --ma5:#D97706; --ma20:#2563EB; --ma60:#7C3AED;
+  --pill-ok-bg:#DCFCE7; --pill-ok-fg:#166534;
+  --pill-warn-bg:#FEF3C7; --pill-warn-fg:#92400E;
+  --pill-muted-bg:#E2E8F0; --pill-muted-fg:#475569;
+  --date:#94A3B8;
+  --shadow:0 1px 2px rgba(15,23,42,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:#0F172A; --card:#1E293B; --line:#334155; --text:#E2E8F0; --muted:#94A3B8;
+    --up:#F87171; --down:#4ADE80;
+    --chart:#5EEAD4; --ma5:#FBBF24; --ma20:#60A5FA; --ma60:#C4B5FD;
+    --pill-ok-bg:#14532D; --pill-ok-fg:#BBF7D0;
+    --pill-warn-bg:#78350F; --pill-warn-fg:#FDE68A;
+    --pill-muted-bg:#334155; --pill-muted-fg:#CBD5E1;
+    --date:#64748B;
+    --shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+}
+* { box-sizing:border-box }
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font:1rem/1.65 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+main { max-width:60rem; margin:0 auto; padding:2rem 1.25rem 4rem }
+h1 { font-size:1.35rem; margin:0 0 .25rem }
+h2 { font-size:1rem; margin:0; letter-spacing:.02em }
+a { color:inherit }
+.card {
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:1.25rem 1.4rem; margin:1rem 0; box-shadow:var(--shadow);
+}
+.muted { color:var(--muted) }
+.small { font-size:.82rem }
+#status { margin:0; color:var(--muted); font-size:.9rem }
+
+/* Hero */
+.hero { display:flex; flex-wrap:wrap; gap:1.5rem; justify-content:space-between; align-items:flex-start }
+.hero-price { margin:0; display:flex; align-items:baseline; gap:.35rem }
+.hero-price strong { font-size:3.75rem; line-height:1.05; letter-spacing:-.01em }
+.hero-price .unit { font-size:1rem; color:var(--muted) }
+.hero-change { margin:.4rem 0 0; font-size:1.05rem; font-weight:650 }
+#price.up, #change.up { color:var(--up) }
+#price.down, #change.down { color:var(--down) }
+.hero-meta { display:flex; flex-direction:column; gap:.35rem; align-items:flex-start; min-width:14rem }
+.hero-meta p { margin:0; font-size:.85rem; color:var(--muted) }
+#timestamp { color:var(--date); font-size:.8rem }
+.pills { display:flex; flex-wrap:wrap; gap:.4rem }
+.pill {
+  display:inline-flex; align-items:center; gap:.35rem;
+  padding:.15rem .6rem; border-radius:999px; font-size:.78rem; font-weight:600;
+  background:var(--pill-muted-bg); color:var(--pill-muted-fg);
+}
+.pill::before { content:""; width:.45rem; height:.45rem; border-radius:50%; background:currentColor }
+.pill.ok { background:var(--pill-ok-bg); color:var(--pill-ok-fg) }
+.pill.warn { background:var(--pill-warn-bg); color:var(--pill-warn-fg) }
+
+/* Alert panel */
+.section-head { display:flex; flex-wrap:wrap; gap:.5rem; justify-content:space-between; align-items:baseline; margin-bottom:.9rem }
+.alert-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:1rem }
+@media (max-width:640px) { .alert-grid { grid-template-columns:1fr } }
+.alert-card { border:1px solid var(--line); border-radius:12px; padding:.9rem 1rem; margin:0 }
+.alert-card legend { padding:0 .35rem; font-weight:650; font-size:.95rem }
+.hint { font-weight:400; color:var(--muted); font-size:.8rem }
+.row { display:flex; align-items:center; gap:.5rem; margin:.5rem 0; font-size:.9rem; flex-wrap:wrap }
+.row input[type=number] { width:7.5rem; padding:.35rem .5rem; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font-variant-numeric:tabular-nums }
+.distance { margin:.6rem 0 .35rem; font-size:.9rem; font-weight:600 }
+.bar { height:.5rem; border-radius:999px; background:var(--line); overflow:hidden }
+.bar span { display:block; height:100%; width:0; border-radius:999px; background:var(--chart); transition:width .35s ease }
+.bar.hit span { background:var(--ma20) }
+details { border-top:1px dashed var(--line); margin-top:1rem; padding-top:.6rem }
+details > summary { cursor:pointer; font-size:.9rem; color:var(--muted) }
+details > summary:hover { color:var(--text) }
+fieldset { border:0; padding:0; margin:.6rem 0 }
+.advanced fieldset { border:1px solid var(--line); border-radius:10px; padding:.6rem .9rem; margin:.6rem 0 }
+button {
+  margin-top:1rem; padding:.55rem 1.1rem; border:1px solid transparent; border-radius:10px;
+  background:var(--chart); color:#fff; font-size:.95rem; font-weight:650; cursor:pointer;
+}
+button:hover { filter:brightness(1.08) }
+button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible {
+  outline:2px solid var(--ma20); outline-offset:2px;
+}
+#results { margin:.8rem 0 0; padding-left:1.1rem; font-size:.9rem }
+.channels label { display:block; margin:.5rem 0; font-size:.9rem }
+.channels input { width:100%; max-width:26rem; padding:.4rem .55rem; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--muted) }
+
+/* Chart */
+.chart-head { display:flex; flex-wrap:wrap; gap:.6rem 1rem; justify-content:space-between; align-items:baseline; margin-bottom:.8rem }
+.legend { display:flex; flex-wrap:wrap; gap:.9rem; margin:0; padding:0; list-style:none; font-size:.8rem; color:var(--muted) }
+.legend li { display:flex; align-items:center; gap:.35rem }
+.legend i { width:.9rem; height:.2rem; border-radius:999px; display:inline-block }
+canvas { display:block; width:100%; height:auto; border-radius:10px }
+table { width:100%; border-collapse:collapse; font-size:.9rem }
+th, td { text-align:left; padding:.4rem .5rem; border-bottom:1px solid var(--line) }
+th { color:var(--muted); font-weight:600 }
+</style>
 </head>
 <body>
 <main>
-<h1>0050 元大台灣50</h1>
-<p id="status" role="status">正在讀取證交所收盤行情…</p>
-<p><strong id="price">—</strong> 元 <span id="change"></span></p>
-<p id="timestamp"></p>
-<h2>近 60 個交易日</h2>
-<canvas id="history" width="640" height="220" style="width:100%;max-width:640px" aria-label="歷史收盤價折線圖"></canvas>
-<details>
-<summary>查看歷史收盤價</summary>
-<table><thead><tr><th scope="col">日期</th><th scope="col">收盤價</th></tr></thead><tbody id="prices"></tbody></table>
+<header>
+  <h1>0050 元大台灣50</h1>
+  <p id="status" role="status">正在讀取證交所收盤行情…</p>
+</header>
+
+<section class="card hero" aria-label="最新收盤報價">
+  <div>
+    <p class="hero-price"><strong id="price">—</strong><span class="unit">元</span></p>
+    <p class="hero-change"><span id="change"></span></p>
+  </div>
+  <div class="hero-meta">
+    <div class="pills">
+      <span class="pill" id="marketState">—</span>
+      <span class="pill" id="dataState">—</span>
+    </div>
+    <p id="timestamp"></p>
+    <p>昨收 <span id="prevClose">—</span> 元</p>
+  </div>
+</section>
+
+<section class="card" aria-label="到價監控與警示設定">
+  <div class="section-head">
+    <h2>到價監控</h2>
+    <span class="muted small">距離以上次收盤價計算</span>
+  </div>
+  <form id="rules">
+    <div class="alert-grid">
+      <fieldset class="alert-card">
+        <legend>目標買進價 <span class="hint">收盤價 ≤ 門檻</span></legend>
+        <label class="row"><input type="checkbox" name="targetEnabled"> 啟用</label>
+        <label class="row">目標價 <input id="target" name="target" type="number" min=".01" max="1000000" step=".01" value="98"> 元</label>
+        <p class="distance" id="buyDistance">—</p>
+        <div class="bar" id="buyBar" role="progressbar" aria-label="目標買進價距離" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+      </fieldset>
+      <fieldset class="alert-card">
+        <legend>目標賣出價 <span class="hint">收盤價 ≥ 門檻</span></legend>
+        <label class="row">目標價 <input id="sellTarget" name="sellTarget" type="number" min=".01" max="1000000" step=".01" value="110"> 元</label>
+        <p class="distance" id="sellDistance">—</p>
+        <div class="bar" id="sellBar" role="progressbar" aria-label="目標賣出價距離" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+        <label class="row"><input type="checkbox" name="sellEnabled"> 啟用賣出到價</label>
+      </fieldset>
+    </div>
+
+    <details class="advanced">
+      <summary>進階條件（均線、單日跌幅）</summary>
+      <fieldset>
+        <legend class="hint">均線</legend>
+        <label class="row"><input type="checkbox" name="averageEnabled"> 啟用均線判斷</label>
+        <label class="row">交易日數 <input name="days" type="number" list="periods" min="1" max="260" value="20"></label>
+        <datalist id="periods"><option value="20"><option value="60"><option value="120"><option value="240"></datalist>
+        <label class="row">低於均線 <input name="below" type="number" min="0" max="100" step=".01" value="0"> %</label>
+      </fieldset>
+      <fieldset>
+        <legend class="hint">單日跌幅</legend>
+        <label class="row"><input type="checkbox" name="dropEnabled"> 啟用單日跌幅判斷</label>
+        <label class="row">跌幅 <input name="drop" type="number" min=".01" max="100" step=".01" value="2"> %</label>
+      </fieldset>
+    </details>
+
+    <button id="saveRules" disabled>儲存共用規則</button>
+  </form>
+  <p class="muted small">所有訪客都能修改這套共用規則。最新儲存的設定會用於下一輪收盤監控，成立時由 LINE 官方帳號廣播。</p>
+  <p id="rulesStatus" role="status"></p>
+  <ul id="results" aria-live="polite"></ul>
+</section>
+
+<section class="card" aria-label="走勢與均線圖表">
+  <div class="chart-head">
+    <h2>近 60 個交易日</h2>
+    <ul class="legend">
+      <li><i style="background:var(--chart)"></i>收盤</li>
+      <li><i style="background:var(--ma5)"></i>5 日</li>
+      <li><i style="background:var(--ma20)"></i>20 日</li>
+      <li><i style="background:var(--ma60)"></i>60 日</li>
+    </ul>
+  </div>
+  <canvas id="history" width="960" height="320" aria-label="近 60 個交易日收盤價與 5、20、60 日均線"></canvas>
+</section>
+
+<details class="card">
+  <summary>查看歷史收盤價</summary>
+  <table><thead><tr><th scope="col">日期</th><th scope="col">收盤價</th></tr></thead><tbody id="prices"></tbody></table>
 </details>
-<h2>通知條件</h2>
-<form id="rules">
-<fieldset>
-<legend>到價</legend>
-<label><input type="checkbox" name="targetEnabled"> 啟用到價判斷</label>
-<label>目標價 <input name="target" type="number" min=".01" max="1000000" step=".01" value="98"> 元</label>
-</fieldset>
-<fieldset>
-<legend>均線</legend>
-<label><input type="checkbox" name="averageEnabled"> 啟用均線判斷</label>
-<label>交易日數 <input name="days" type="number" list="periods" min="1" max="260" value="20"></label>
-<datalist id="periods"><option value="20"><option value="60"><option value="120"><option value="240"></datalist>
-<label>低於均線 <input name="below" type="number" min="0" max="100" step=".01" value="0"> %</label>
-</fieldset>
-<fieldset>
-<legend>單日跌幅</legend>
-<label><input type="checkbox" name="dropEnabled"> 啟用單日跌幅判斷</label>
-<label>跌幅 <input name="drop" type="number" min=".01" max="100" step=".01" value="2"> %</label>
-</fieldset>
-<button>儲存並檢查條件</button>
-</form>
-<p>條件儲存在此瀏覽器。這裡顯示判斷結果。</p>
-<ul id="results" aria-live="polite"></ul>
+
 <p><a href="demo.html">開啟模擬行情</a></p>
 </main>
-<script src="monitor.js"></script>
+<script src="monitor.js?v=20261208-2"></script>
 </body>
 </html>
