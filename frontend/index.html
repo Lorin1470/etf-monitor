@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>0050 監控｜ETF Monitor</title>
 <script src="theme.js?v=2"></script>
-<link rel="stylesheet" href="theme.css?v=2">
+<link rel="stylesheet" href="theme.css?v=3">
 <style>
 :root {
   --bg:#F8FAFC; --card:#FFFFFF; --line:#E2E8F0; --text:#0F172A; --muted:#64748B;
@@ -14,18 +14,19 @@
   --pill-ok-bg:#DCFCE7; --pill-ok-fg:#166534;
   --pill-warn-bg:#FEF3C7; --pill-warn-fg:#92400E;
   --pill-muted-bg:#E2E8F0; --pill-muted-fg:#475569;
+  --chart-grid:var(--line);
   --button-text:#FFF;
   --shadow:0 1px 2px rgba(15,23,42,.06);
 }
 :root[data-theme="dark"] {
-  --bg:#0F172A; --card:#1E293B; --line:#334155; --text:#E2E8F0; --muted:#94A3B8;
-  --up:#F87171; --down:#4ADE80;
-  --chart:#5EEAD4; --ma5:#FBBF24; --ma20:#60A5FA; --ma60:#C4B5FD;
-  --pill-ok-bg:#14532D; --pill-ok-fg:#BBF7D0;
-  --pill-warn-bg:#78350F; --pill-warn-fg:#FDE68A;
-  --pill-muted-bg:#334155; --pill-muted-fg:#CBD5E1;
-  --button-text:#0F172A;
-  --shadow:0 1px 2px rgba(0,0,0,.3);
+  --muted:#AAB4BE; --control-line:#65717C;
+  --chart-grid:#2C343C; --ma5:#D2B280; --ma20:#87A9CC; --ma60:#B2A0CA;
+  --progress:#678D85; --progress-hit:#8EA6BF;
+  --pill-ok-bg:#263A32; --pill-ok-fg:#ACD6BA;
+  --pill-warn-bg:#3B3226; --pill-warn-fg:#E4C796;
+  --pill-muted-bg:#2A3138; --pill-muted-fg:#CED5DC;
+  --button-text:#14221F;
+  --shadow:0 2px 5px rgba(0,0,0,.2);
 }
 * { box-sizing:border-box }
 body {
@@ -74,11 +75,11 @@ a { color:inherit }
 .alert-card legend { padding:0 .35rem; font-weight:650; font-size:.95rem }
 .hint { font-weight:400; color:var(--muted); font-size:.8rem }
 .row { display:flex; align-items:center; gap:.5rem; margin:.5rem 0; font-size:.9rem; flex-wrap:wrap }
-.row input[type=number] { width:7.5rem; padding:.35rem .5rem; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font-variant-numeric:tabular-nums }
+.row input[type=number] { width:7.5rem; padding:.35rem .5rem; border:1px solid var(--control-line, var(--line)); border-radius:8px; background:var(--bg); color:var(--text); font-variant-numeric:tabular-nums }
 .distance { margin:.6rem 0 .35rem; font-size:.9rem; font-weight:600 }
 .bar { height:.5rem; border-radius:999px; background:var(--line); overflow:hidden }
-.bar span { display:block; height:100%; width:0; border-radius:999px; background:var(--chart); transition:width .35s ease }
-.bar.hit span { background:var(--ma20) }
+.bar span { display:block; height:100%; width:0; border-radius:999px; background:var(--progress, var(--chart)); transition:width .35s ease }
+.bar.hit span { background:var(--progress-hit, var(--ma20)) }
 details { border-top:1px dashed var(--line); margin-top:1rem; padding-top:.6rem }
 details > summary { cursor:pointer; font-size:.9rem; color:var(--muted) }
 details > summary:hover { color:var(--text) }
@@ -103,6 +104,9 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
   border-radius:7px; font-size:.85rem;
 }
 .chart-modes button[aria-pressed="true"] { background:var(--card); color:var(--text); border-color:var(--line); box-shadow:var(--shadow) }
+:root[data-theme="dark"] .chart-modes button[aria-pressed="true"] {
+  background:#263934; color:#C5E5DC; border-color:#4F7269;
+}
 .chart-note { margin:.35rem 0 0 }
 .chart-head { display:flex; flex-wrap:wrap; gap:.6rem 1rem; justify-content:space-between; align-items:baseline; margin-bottom:.8rem }
 .legend { display:flex; flex-wrap:wrap; gap:.9rem; margin:0; padding:0; list-style:none; font-size:.8rem; color:var(--muted) }
@@ -224,6 +228,6 @@ th { color:var(--muted); font-weight:600 }
 
 <p><a href="demo.html">開啟模擬行情</a></p>
 </main>
-<script src="monitor.js?v=20261208-4"></script>
+<script src="monitor.js?v=20261208-5"></script>
 </body>
 </html>

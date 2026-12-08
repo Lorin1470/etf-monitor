@@ -4,16 +4,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>0050 行情展示｜ETF Monitor</title>
 <script src="theme.js?v=2"></script>
-<link rel="stylesheet" href="theme.css?v=2">
+<link rel="stylesheet" href="theme.css?v=3">
 <style>
 :root {
   --bg:#EEF3EE; --text:#162E27; --card:#FFF; --line:#C6D4CA;
   --up:#C62828; --down:#1B7F3B; --chart:#10634F; --notice:#155841;
 }
-:root[data-theme="dark"] {
-  --bg:#0F172A; --text:#E2E8F0; --card:#1E293B; --line:#334155;
-  --up:#F87171; --down:#4ADE80; --chart:#5EEAD4; --notice:#5EEAD4;
-}
+:root[data-theme="dark"] { --notice:var(--chart) }
 * { box-sizing:border-box }
 body { margin:0; background:var(--bg); color:var(--text); font:1rem/1.65 system-ui,sans-serif }
 main { max-width:42rem; margin:6vh auto; padding:1.5rem }
