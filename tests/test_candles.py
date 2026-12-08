@@ -60,10 +60,10 @@ class CandlestickTests(unittest.TestCase):
                                           "open": 98, "high": 102, "low": 97})
                     with closing(sqlite3.connect(path)) as db, db:
                         db.execute("INSERT OR REPLACE INTO bars VALUES (?, ?, ?)",
-                                   (previous_day.isoformat(), "101", "3"))
+                                   (previous_day.isoformat(), "100", "2"))
                     with urlopen(url, timeout=3) as response:
                         self.assertEqual(json.load(response)["history"][-1],
-                                         {"date": previous_day.isoformat(), "close": 101})
+                                         {"date": previous_day.isoformat(), "close": 100})
                 finally:
                     server.shutdown()
                     thread.join()

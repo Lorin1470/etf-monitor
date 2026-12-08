@@ -93,9 +93,13 @@ class MarketStore:
                     day TEXT PRIMARY KEY, close TEXT NOT NULL, difference TEXT
                 );
                 CREATE TABLE IF NOT EXISTS bar_ohlc (
-                    day TEXT PRIMARY KEY, close TEXT NOT NULL,
+                    day TEXT PRIMARY KEY,
                     open TEXT NOT NULL, high TEXT NOT NULL, low TEXT NOT NULL
                 );
+                CREATE TRIGGER IF NOT EXISTS invalidate_bar_ohlc AFTER INSERT ON bars
+                BEGIN
+                    DELETE FROM bar_ohlc WHERE day = NEW.day;
+                END;
                 CREATE TABLE IF NOT EXISTS signals (
                     symbol TEXT NOT NULL,
                     day TEXT NOT NULL,
@@ -117,8 +121,8 @@ class MarketStore:
                 (bar.day.isoformat(), str(bar.close),
                  None if bar.difference is None else str(bar.difference)) for bar in bars
             ])
-            db.executemany("INSERT OR REPLACE INTO bar_ohlc VALUES (?, ?, ?, ?, ?)", [
-                (bar.day.isoformat(), str(bar.close), str(bar.open), str(bar.high), str(bar.low))
+            db.executemany("INSERT OR REPLACE INTO bar_ohlc VALUES (?, ?, ?, ?)", [
+                (bar.day.isoformat(), str(bar.open), str(bar.high), str(bar.low))
                 for bar in bars if bar.open is not None and bar.high is not None and bar.low is not None
             ])
             db.execute("INSERT OR REPLACE INTO refresh VALUES (?, ?)",
@@ -134,7 +138,7 @@ class MarketStore:
         with closing(sqlite3.connect(self.path)) as db:
             rows = db.execute("""
                 SELECT bars.day, bars.close, bars.difference, bar_ohlc.open, bar_ohlc.high, bar_ohlc.low
-                FROM bars LEFT JOIN bar_ohlc ON bars.day = bar_ohlc.day AND bars.close = bar_ohlc.close
+                FROM bars LEFT JOIN bar_ohlc ON bars.day = bar_ohlc.day
                 WHERE bars.day <= ? ORDER BY bars.day DESC LIMIT ?
             """, (today.isoformat(), limit)).fetchall()
         return [Bar(date.fromisoformat(day), Decimal(close),
