@@ -1,19 +1,39 @@
 const field = id => document.getElementById(id);
 const form = field('rules');
-const controls = [...form.querySelectorAll('input:not([disabled])')];
-const storageKey = 'etf-monitor-rules';
+const saveButton = field('saveRules');
+const rulesStatus = field('rulesStatus');
+const marketURL = new URL('/api/market', location.origin);
+if (['localhost:8080', '127.0.0.1:8080'].includes(marketURL.host)) marketURL.port = '8000';
+
 let latestRequest = 0;
 let latestPrice = null;
+let chartHistory = [];
 
-try {
-  const saved = JSON.parse(localStorage.getItem(storageKey)) ?? {};
-  for (const input of controls) {
-    if (!(input.name in saved)) continue;
-    if (input.type === 'checkbox') input.checked = saved[input.name] === true;
-    else input.value = saved[input.name];
+function fillRules(rules) {
+  for (const [fieldName, key] of [
+    ['targetEnabled', 'target'], ['sellEnabled', 'sell'],
+    ['averageEnabled', 'days'], ['dropEnabled', 'drop'],
+  ]) {
+    form.elements[fieldName].checked = key in rules;
   }
-} catch {
-  // 儲存空間被封鎖時，當次仍可查詢。
+  for (const [fieldName, key] of [
+    ['target', 'target'], ['sellTarget', 'sell'],
+    ['days', 'days'], ['below', 'below'], ['drop', 'drop'],
+  ]) {
+    if (key in rules) form.elements[fieldName].value = rules[key];
+  }
+  updateAlerts();
+}
+
+async function loadRules() {
+  try {
+    const response = await fetch(marketURL + '?config=1');
+    if (!response.ok) throw new Error();
+    fillRules((await response.json()).rules);
+    saveButton.disabled = false;
+  } catch {
+    rulesStatus.textContent = '無法載入共用規則，請重新整理後再試。';
+  }
 }
 
 function css(name) {
@@ -33,13 +53,13 @@ function movingAverage(values, period) {
 
 function chart(history) {
   const canvas = field('history');
-  const width = 960;
-  const height = 320;
+  const width = Math.max(1, Math.round(canvas.clientWidth));
+  const height = width < 480 ? 200 : 320;
   const dpr = window.devicePixelRatio || 1;
-  if (canvas.width !== width * dpr) {
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-  }
+  const pixelWidth = Math.round(width * dpr);
+  const pixelHeight = Math.round(height * dpr);
+  if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+  if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
   const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, width, height);
@@ -127,16 +147,16 @@ function marketSession() {
   const minutes = Number(parts.hour) * 60 + Number(parts.minute);
   const tradingDay = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(parts.weekday);
   if (tradingDay && minutes >= 9 * 60 && minutes <= 13 * 60 + 30) {
-    return { text: '盤中', variant: 'ok' };
+    return { text: '一般交易時段', variant: 'ok' };
   }
-  return { text: '盤後', variant: 'muted' };
+  return { text: '一般交易時段外', variant: 'muted' };
 }
 
 function alertInfo(price, target, kind) {
   if (!price || !target || target <= 0) return { text: '—', width: 0, hit: false };
   const distance = kind === 'buy' ? (price - target) / price * 100 : (target - price) / price * 100;
   if (distance <= 0) {
-    return { text: kind === 'buy' ? '已低於目標價' : '已高於目標價', width: 100, hit: true };
+    return { text: kind === 'buy' ? '已達買進門檻' : '已達賣出門檻', width: 100, hit: true };
   }
   return { text: `還有 ${distance.toFixed(2)}%`, width: Math.max(0, 100 - distance / 25 * 100), hit: false };
 }
@@ -153,19 +173,9 @@ function updateAlerts() {
   }
 }
 
-let rules = Object.fromEntries(controls.map(input =>
-  [input.name, input.type === 'checkbox' ? input.checked : input.value]));
-
 async function refresh() {
   const request = ++latestRequest;
-  const url = new URL('/api/market', location.origin);
-  if (['localhost:8080', '127.0.0.1:8080'].includes(url.host)) url.port = '8000';
-  if (rules.targetEnabled) url.searchParams.set('target', rules.target);
-  if (rules.averageEnabled) {
-    url.searchParams.set('days', rules.days);
-    url.searchParams.set('below', rules.below);
-  }
-  if (rules.dropEnabled) url.searchParams.set('drop', rules.drop);
+  const url = marketURL + '?shared=1';
   try {
     const response = await fetch(url);
     const data = await response.json();
@@ -209,7 +219,8 @@ async function refresh() {
       data.sourceAvailable ? '顯示最近可用收盤行情；條件結果僅供預覽' :
       '行情更新未確認，顯示先前紀錄；條件結果僅供預覽';
 
-    chart(data.history);
+    chartHistory = data.history;
+    chart(chartHistory);
     updateAlerts();
     field('results').replaceChildren(...data.strategies.map(item => {
       const row = document.createElement('li');
@@ -225,17 +236,36 @@ async function refresh() {
   }
 }
 
-form.addEventListener('submit', event => {
+form.addEventListener('submit', async event => {
   event.preventDefault();
-  for (const input of controls) {
-    rules[input.name] = input.type === 'checkbox' ? input.checked : input.value;
+  if (saveButton.disabled) return;
+  const inputs = form.elements;
+  const rules = {};
+  if (inputs.targetEnabled.checked) rules.target = inputs.target.value;
+  if (inputs.sellEnabled.checked) rules.sell = inputs.sellTarget.value;
+  if (inputs.averageEnabled.checked) {
+    rules.days = inputs.days.value;
+    rules.below = inputs.below.value;
   }
+  if (inputs.dropEnabled.checked) rules.drop = inputs.drop.value;
+  saveButton.disabled = true;
+  rulesStatus.textContent = '正在儲存共用規則…';
   try {
-    localStorage.setItem(storageKey, JSON.stringify(rules));
+    const response = await fetch(marketURL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(rules),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+    fillRules(data.rules);
+    rulesStatus.textContent = '共用規則已儲存，下一輪收盤監控會讀取這份設定。';
+    refresh();
   } catch {
-    // 當次設定仍存在記憶體。
+    rulesStatus.textContent = '無法儲存共用規則，請確認門檻後重試。';
+  } finally {
+    saveButton.disabled = false;
   }
-  refresh();
 });
 
 for (const id of ['target', 'sellTarget']) {
@@ -243,5 +273,7 @@ for (const id of ['target', 'sellTarget']) {
 }
 
 setPill('marketState', marketSession().text, marketSession().variant);
+window.addEventListener('resize', () => chart(chartHistory));
+loadRules();
 refresh();
 setInterval(refresh, 60_000);

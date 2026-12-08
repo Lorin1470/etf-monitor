@@ -21,7 +21,7 @@ from urllib.request import Request, urlopen
 
 DEFAULT_ENDPOINT = "https://api.line.me/v2/bot/message/push"
 PREFIX = "【測試】"
-ORDER = ("到價", "均線", "單日跌幅")
+ORDER = ("到價", "賣出到價", "均線", "單日跌幅")
 TEXT_LIMIT = 5000
 TIMEOUT = 8
 
@@ -38,8 +38,13 @@ def message_text(event, target=None, previous=None):
     conditions = [name for name in ORDER if name in (event.get("conditions") or [])]
 
     facts = []
+    thresholds = event.get("thresholds")
+    if thresholds is not None:
+        target = thresholds.get("target") if "到價" in conditions else None
     if target is not None:
         facts.append(f"門檻 {float(target):.2f} 元")
+    if thresholds and "賣出到價" in conditions and "sell" in thresholds:
+        facts.append(f"賣出門檻 {float(thresholds['sell']):.2f} 元")
     if "單日跌幅" in conditions and previous:
         change = (price - float(previous)) / float(previous) * 100
         facts.append(f"單日 {change:.2f}%".replace("-", "−"))

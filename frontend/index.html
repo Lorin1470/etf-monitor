@@ -133,23 +133,23 @@ th { color:var(--muted); font-weight:600 }
 <section class="card" aria-label="到價監控與警示設定">
   <div class="section-head">
     <h2>到價監控</h2>
-    <span class="muted small">距離以目前價格計算，僅供參考</span>
+    <span class="muted small">距離以上次收盤價計算</span>
   </div>
   <form id="rules">
     <div class="alert-grid">
       <fieldset class="alert-card">
-        <legend>目標買進價 <span class="hint">低於此價通知</span></legend>
+        <legend>目標買進價 <span class="hint">收盤價 ≤ 門檻</span></legend>
         <label class="row"><input type="checkbox" name="targetEnabled"> 啟用</label>
         <label class="row">目標價 <input id="target" name="target" type="number" min=".01" max="1000000" step=".01" value="98"> 元</label>
         <p class="distance" id="buyDistance">—</p>
         <div class="bar" id="buyBar" role="progressbar" aria-label="目標買進價距離" aria-valuemin="0" aria-valuemax="100"><span></span></div>
       </fieldset>
       <fieldset class="alert-card">
-        <legend>目標賣出價 <span class="hint">高於此價通知</span></legend>
+        <legend>目標賣出價 <span class="hint">收盤價 ≥ 門檻</span></legend>
         <label class="row">目標價 <input id="sellTarget" name="sellTarget" type="number" min=".01" max="1000000" step=".01" value="110"> 元</label>
         <p class="distance" id="sellDistance">—</p>
         <div class="bar" id="sellBar" role="progressbar" aria-label="目標賣出價距離" aria-valuemin="0" aria-valuemax="100"><span></span></div>
-        <p class="muted small">賣出到價通知尚需後端支援，目前只顯示距離。</p>
+        <label class="row"><input type="checkbox" name="sellEnabled"> 啟用賣出到價</label>
       </fieldset>
     </div>
 
@@ -169,20 +169,10 @@ th { color:var(--muted); font-weight:600 }
       </fieldset>
     </details>
 
-    <details class="channels">
-      <summary>通知管道（尚未啟用）</summary>
-      <label>LINE Notify Token
-        <input name="lineToken" type="password" disabled placeholder="需後端支援，尚未啟用">
-      </label>
-      <label>Telegram Webhook
-        <input name="telegramWebhook" type="url" disabled placeholder="需後端支援，尚未啟用">
-      </label>
-      <p class="muted small">關閉網頁後的通知需由後端發送，目前未實作。</p>
-    </details>
-
-    <button>儲存並檢查條件</button>
+    <button id="saveRules" disabled>儲存共用規則</button>
   </form>
-  <p class="muted small">條件儲存在此瀏覽器。這裡顯示判斷結果。</p>
+  <p class="muted small">所有訪客都能修改這套共用規則。最新儲存的設定會用於下一輪收盤監控，成立時由 LINE 官方帳號廣播。</p>
+  <p id="rulesStatus" role="status"></p>
   <ul id="results" aria-live="polite"></ul>
 </section>
 
@@ -206,6 +196,6 @@ th { color:var(--muted); font-weight:600 }
 
 <p><a href="demo.html">開啟模擬行情</a></p>
 </main>
-<script src="monitor.js?v=20261208-1"></script>
+<script src="monitor.js?v=20261208-2"></script>
 </body>
 </html>
