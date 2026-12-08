@@ -104,7 +104,7 @@ function chart(history) {
     : padT + (high - value) * (height - padT - padB) / (high - low);
 
   ctx.lineWidth = 1;
-  ctx.strokeStyle = css('--line');
+  ctx.strokeStyle = css('--chart-grid');
   ctx.fillStyle = css('--muted');
   ctx.font = '11px system-ui, sans-serif';
   const gridSteps = high === low ? 1 : 4;

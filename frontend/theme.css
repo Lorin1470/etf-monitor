@@ -1,5 +1,9 @@
 :root { color-scheme:light }
-:root[data-theme="dark"] { color-scheme:dark }
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#14181C; --card:#1C2127; --line:#323A42; --text:#EDF0F2;
+  --up:#F08D87; --down:#83C9A5; --chart:#92C6B8;
+}
 .page-heading {
   display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:.6rem;
 }
