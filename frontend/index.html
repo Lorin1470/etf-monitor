@@ -155,17 +155,17 @@ th { color:var(--muted); font-weight:600 }
     <div class="alert-grid">
       <fieldset class="alert-card">
         <legend>目標買進價 <span class="hint">收盤價 ≤ 門檻</span></legend>
-        <label class="row"><input type="checkbox" name="targetEnabled"> 啟用</label>
+        <label class="row"><input type="checkbox" name="targetEnabled" aria-label="啟用目標買進價"> 啟用</label>
         <label class="row">目標價 <input id="target" name="target" type="number" min=".01" max="1000000" step=".01" value="98"> 元</label>
         <p class="distance" id="buyDistance">—</p>
         <div class="bar" id="buyBar" role="progressbar" aria-label="目標買進價距離" aria-valuemin="0" aria-valuemax="100"><span></span></div>
       </fieldset>
       <fieldset class="alert-card">
         <legend>目標賣出價 <span class="hint">收盤價 ≥ 門檻</span></legend>
+        <label class="row"><input type="checkbox" name="sellEnabled" aria-label="啟用目標賣出價"> 啟用</label>
         <label class="row">目標價 <input id="sellTarget" name="sellTarget" type="number" min=".01" max="1000000" step=".01" value="110"> 元</label>
         <p class="distance" id="sellDistance">—</p>
         <div class="bar" id="sellBar" role="progressbar" aria-label="目標賣出價距離" aria-valuemin="0" aria-valuemax="100"><span></span></div>
-        <label class="row"><input type="checkbox" name="sellEnabled"> 啟用賣出到價</label>
       </fieldset>
     </div>
 
