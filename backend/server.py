@@ -22,6 +22,13 @@ else:
 LOCAL_ORIGINS = {"http://localhost:8080", "http://127.0.0.1:8080"}
 
 
+def history_entry(bar):
+    entry = {"date": bar.day.isoformat(), "close": float(bar.close)}
+    if bar.open is not None:
+        entry.update(open=float(bar.open), high=float(bar.high), low=float(bar.low))
+    return entry
+
+
 class MonitorServer(ThreadingHTTPServer):
     def __init__(self, address, store, rules_file=None):
         super().__init__(address, QuoteHandler)
@@ -146,7 +153,7 @@ class QuoteHandler(BaseHTTPRequestHandler):
             "checkedAt": checked.isoformat() if checked else None,
             "sourceAvailable": fresh,
             "eligibleForNotification": bool(fresh and same_day and valid_basis),
-            "history": [{"date": bar.day.isoformat(), "close": float(bar.close)} for bar in bars],
+            "history": [history_entry(bar) for bar in bars],
             "strategies": evaluate(bars, **rules),
         })
 

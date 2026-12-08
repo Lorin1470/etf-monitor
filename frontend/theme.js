@@ -24,6 +24,7 @@
       const changed = root.dataset.theme !== theme;
       root.dataset.theme = theme;
       button.setAttribute('aria-pressed', String(theme === 'dark'));
+      button.title = theme === 'dark' ? '切換為明亮模式' : '切換為暗黑模式';
       if (changed) document.dispatchEvent(new Event('themechange'));
     }
 

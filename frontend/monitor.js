@@ -8,6 +8,9 @@ if (['localhost:8080', '127.0.0.1:8080'].includes(marketURL.host)) marketURL.por
 let latestRequest = 0;
 let latestPrice = null;
 let chartHistory = [];
+let showCandles = false;
+let chartAnimation;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function fillRules(rules) {
   for (const [fieldName, key] of [
@@ -51,6 +54,10 @@ function movingAverage(values, period) {
   return out;
 }
 
+function hasCandle(bar) {
+  return [bar.open, bar.high, bar.low].every(Number.isFinite);
+}
+
 function chart(history) {
   const canvas = field('history');
   const width = Math.max(1, Math.round(canvas.clientWidth));
@@ -72,24 +79,36 @@ function chart(history) {
     { values: movingAverage(closes, 60).slice(start), color: css('--ma60'), width: 1.5 },
     { values: movingAverage(closes, 20).slice(start), color: css('--ma20'), width: 1.5 },
     { values: movingAverage(closes, 5).slice(start), color: css('--ma5'), width: 1.5 },
-    { values: bars.map(bar => bar.close), color: css('--chart'), width: 2 },
   ];
+  if (!showCandles) series.push({ values: bars.map(bar => bar.close), color: css('--chart'), width: 2 });
 
   const known = series.flatMap(item => item.values).filter(value => value !== null);
+  if (showCandles) {
+    for (const bar of bars) {
+      if (hasCandle(bar)) known.push(bar.high, bar.low);
+    }
+  }
+  if (!known.length) return;
   const low = Math.min(...known);
   const high = Math.max(...known);
   const padL = 56;
   const padR = 16;
   const padT = 16;
   const padB = 30;
-  const x = index => padL + index * (width - padL - padR) / Math.max(1, bars.length - 1);
-  const y = value => padT + (high - value) * (height - padT - padB) / ((high - low) || 1);
+  const plotWidth = width - padL - padR;
+  const candleSpace = plotWidth / bars.length;
+  const x = showCandles
+    ? index => padL + (index + .5) * candleSpace
+    : index => padL + index * plotWidth / Math.max(1, bars.length - 1);
+  const y = value => high === low ? (height - padB + padT) / 2
+    : padT + (high - value) * (height - padT - padB) / (high - low);
 
   ctx.lineWidth = 1;
   ctx.strokeStyle = css('--line');
   ctx.fillStyle = css('--muted');
   ctx.font = '11px system-ui, sans-serif';
-  for (let step = 0; step <= 3; step++) {
+  const gridSteps = high === low ? 1 : 4;
+  for (let step = 0; step < gridSteps; step++) {
     const value = low + (high - low) * step / 3;
     const py = Math.round(y(value)) + 0.5;
     ctx.beginPath();
@@ -120,18 +139,77 @@ function chart(history) {
     ctx.stroke();
   }
 
+  if (showCandles) {
+    const up = css('--up');
+    const down = css('--down');
+    const flat = css('--muted');
+    const bodyWidth = Math.min(12, candleSpace * .64);
+    ctx.lineWidth = 1;
+    bars.forEach((bar, index) => {
+      if (!hasCandle(bar)) return;
+      const center = x(index);
+      const openY = y(bar.open);
+      const closeY = y(bar.close);
+      const color = bar.close > bar.open ? up : bar.close < bar.open ? down : flat;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(center, y(bar.high));
+      ctx.lineTo(center, y(bar.low));
+      ctx.stroke();
+      ctx.fillRect(center - bodyWidth / 2, Math.min(openY, closeY), bodyWidth,
+                   Math.max(1, Math.abs(openY - closeY)));
+    });
+  }
+
   const first = bars[0].date.slice(5);
   const last = bars[bars.length - 1].date.slice(5);
   ctx.fillStyle = css('--muted');
   ctx.fillText(first, padL, height - 8);
   ctx.fillText(last, width - padR - ctx.measureText(last).width, height - 8);
+}
 
+function renderHistory() {
+  const bars = chartHistory.slice(-60);
+  const candleCount = showCandles ? bars.filter(hasCandle).length : 0;
+  const note = field('chartNote');
+  note.hidden = !showCandles || (bars.length > 0 && candleCount === bars.length);
+  note.textContent = candleCount
+    ? `已有 ${candleCount} / ${bars.length} 個交易日的日 K 線，其餘待行情來源補齊。`
+    : '目前尚無開高低收資料，請稍後再查看日 K 線。';
   field('prices').replaceChildren(...[...bars].reverse().map(bar => {
     const row = document.createElement('tr');
     row.insertCell().textContent = bar.date;
-    row.insertCell().textContent = bar.close.toFixed(2);
+    const keys = showCandles ? ['open', 'high', 'low', 'close'] : ['close'];
+    for (const key of keys) row.insertCell().textContent = bar[key]?.toFixed(2) ?? '—';
     return row;
   }));
+  chart(chartHistory);
+}
+
+function animateChart() {
+  chartAnimation?.cancel();
+  if (!reduceMotion.matches && chartHistory.length) {
+    chartAnimation = field('history').animate(
+      [{ opacity: .4 }, { opacity: 1 }],
+      { duration: 240, easing: 'ease-out' },
+    );
+  }
+}
+
+function setChartMode(candles) {
+  if (candles === showCandles) return;
+  showCandles = candles;
+  field('closeChart').setAttribute('aria-pressed', String(!candles));
+  field('candleChart').setAttribute('aria-pressed', String(candles));
+  field('closeLegend').hidden = candles;
+  for (const element of document.querySelectorAll('.candle-only')) element.hidden = !candles;
+  field('historySummary').textContent = candles ? '查看歷史開高低收' : '查看歷史收盤價';
+  field('history').setAttribute('aria-label', candles
+    ? '近 60 個交易日的日 K 線與 5、20、60 日均線'
+    : '近 60 個交易日收盤價與 5、20、60 日均線');
+  renderHistory();
+  animateChart();
 }
 
 function setPill(id, text, variant) {
@@ -220,7 +298,7 @@ async function refresh() {
       '行情更新未確認，顯示先前紀錄；條件結果僅供預覽';
 
     chartHistory = data.history;
-    chart(chartHistory);
+    renderHistory();
     updateAlerts();
     field('results').replaceChildren(...data.strategies.map(item => {
       const row = document.createElement('li');
@@ -274,7 +352,12 @@ for (const id of ['target', 'sellTarget']) {
 
 setPill('marketState', marketSession().text, marketSession().variant);
 window.addEventListener('resize', () => chart(chartHistory));
-document.addEventListener('themechange', () => chart(chartHistory));
+document.addEventListener('themechange', () => {
+  chart(chartHistory);
+  animateChart();
+});
+field('closeChart').addEventListener('click', () => setChartMode(false));
+field('candleChart').addEventListener('click', () => setChartMode(true));
 loadRules();
 refresh();
 setInterval(refresh, 60_000);
