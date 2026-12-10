@@ -72,6 +72,11 @@ flowchart LR
 
 投影片初版：[展示投影片](../presentation/etf-monitor-展示.pptx)，備援畫面在 `docs/presentation/assets/`，可用 PowerPoint 直接修改。
 
+## 演講逐字稿
+
+- 11 頁上台逐字講稿已寫入 [演講逐字稿](../presentation/演講逐字稿.md)。
+- 講稿進度：初稿完成（2026-12-09），待演練並依實際操作與實際回應調整。
+
 ## 用 OpenCode 幫忙
 
 跟著 [OpenCode Desktop 新手教學](../OPENCODE_GUIDE.md) 開啟專案，像跟隊友說話就好。
