@@ -72,6 +72,8 @@ flowchart LR
 
 投影片初版：[展示投影片](../presentation/etf-monitor-展示.pptx)，備援畫面在 `docs/presentation/assets/`，可用 PowerPoint 直接修改。
 
+期末報告投影片（2026-12-11，14 頁，含講者備忘稿）：[etf-monitor-期末報告.pptx](../presentation/etf-monitor-期末報告.pptx)。依範例格式排列，最後一頁為組員分工。
+
 ## 演講逐字稿
 
 - 11 頁上台逐字講稿已寫入 [演講逐字稿](../presentation/演講逐字稿.md)。
