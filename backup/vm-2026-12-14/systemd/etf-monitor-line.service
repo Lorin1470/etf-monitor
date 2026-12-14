@@ -1,0 +1,14 @@
+[Unit]
+Description=ETF Monitor LINE notifications
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+DynamicUser=true
+StateDirectory=etf-monitor
+Environment=ETF_MONITOR_DB=/var/lib/etf-monitor/market.sqlite3
+Environment=ETF_MONITOR_RULES=/etc/etf-monitor-rules.json
+EnvironmentFile=-/etc/etf-monitor/line.env
+Environment=TZ=Asia/Taipei
+ExecStart=/usr/bin/python3 /usr/local/lib/etf-monitor/line-send.py
+NoNewPrivileges=true

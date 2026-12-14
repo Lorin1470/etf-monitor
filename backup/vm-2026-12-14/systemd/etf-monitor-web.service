@@ -1,0 +1,14 @@
+[Unit]
+Description=ETF Monitor website
+[Service]
+Type=simple
+User=nobody
+ExecStart=/usr/bin/python3 -m http.server 8080 --bind 127.0.0.1 --directory /opt/etf-monitor-demo/frontend
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target

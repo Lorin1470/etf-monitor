@@ -1,0 +1,8 @@
+[Unit]
+Description=ETF Monitor weekday LINE schedule (Taipei)
+[Timer]
+OnCalendar=Mon..Fri *-*-* 14..23:00/15:00 Asia/Taipei
+AccuracySec=30s
+Persistent=false
+[Install]
+WantedBy=timers.target
